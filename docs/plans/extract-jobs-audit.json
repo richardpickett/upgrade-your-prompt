@@ -1,0 +1,12 @@
+{
+  "artifact_id": "extract-jobs",
+  "producer_role": "bbp-proposer",
+  "adversarial_auditor_role": "bbp-reviewer",
+  "ssot_leaf_ids": ["extract_omp", "extract_cursor", "extract_copilot", "extract_sessions"],
+  "quality_snapshot": {"opportunities": 3, "ops": 3, "defects": 0, "quality": 1.0},
+  "outcomes": [
+    {"id": "one-job-per-shape", "classification": "op", "evidence": "three scripts, one agent each"},
+    {"id": "todo-does-not-fail-batch", "classification": "op", "evidence": "runner continues after TODO"},
+    {"id": "no-store-db", "classification": "op", "evidence": "cursor job does not open store.db"}
+  ]
+}

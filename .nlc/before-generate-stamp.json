@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "scopes": [
+    "prompting-fitness",
+    "coding-agent-sessions"
+  ],
+  "at": "2026-11-20T04:42:51Z",
+  "product_content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
