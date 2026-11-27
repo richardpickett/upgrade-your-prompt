@@ -1,0 +1,14 @@
+{
+  "schema": 2,
+  "note": "NLC does not use harness hooks (ADR 0058). This file documents the before-generate command. Do not copy it into Cursor or any other editor as hook wiring.",
+  "menu_actions": {
+    "interview": "/interview",
+    "planit": "/planit",
+    "verify": "/verify"
+  },
+  "uc18_before_generate": {
+    "documented_in": "docs/nlc/HARNESS.md",
+    "agent_command": "./nlc maintainer guide before-generate --scope <topic>"
+  },
+  "human_judgment": "docs/nlc/HUMAN-JUDGMENT-GATES.md"
+}
