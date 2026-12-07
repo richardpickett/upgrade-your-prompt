@@ -47,3 +47,10 @@ One file per indicator in `docs/fitness-indicators.md`. Each note says what the 
 | P20 | [P20.md](P20.md) |
 | P21 | [P21.md](P21.md) |
 | P22 | [P22.md](P22.md) |
+
+## Related prompting model
+See also:
+- [Three groupings by ground of truth](../adrs/0011-three-groupings-ground-of-truth.md)
+- [House of Quality comparison](../house-of-quality-comparison.md)
+- [PROF and complete signal set](../prof-and-signal-set.md)
+- [Self-assessment and style-robust detector](../self-assessment-and-detector.md)
