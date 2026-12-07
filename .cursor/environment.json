@@ -1,0 +1,4 @@
+{
+  "name": "upgrade-your-prompt",
+  "install": "[ ! -d '/agent/repos/upgrade-your-prompt' ] || cd '/agent/repos/upgrade-your-prompt' || exit $?\nbash .cursor/install.sh\n"
+}
