@@ -23,7 +23,7 @@ Fail any blocking row: do not write the recommendations file.
 
 ## Procedure
 
-1. Run `python3 tools/evaluate_prompts.py run --extract session-logs/<agent>--<id>.jsonl --write`.
+1. Run `python3 tools/evaluate_prompts.py --root . run --extract session-logs/<agent>--<id>.jsonl --write`.
 2. Keep the printed rationale next to each action. Do not apply the action.
 
 ## Done signals

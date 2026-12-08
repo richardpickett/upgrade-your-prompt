@@ -29,7 +29,8 @@ uyp path/to/session.jsonl
 
 - Rules: `docs/signal-decision-rules.md`
 - Engine: `tools/signals.py` (`ENGINE = 2026-12-08-signals-v1`)
-- CLI: `python3 tools/evaluate_prompts.py run --extract <jsonl> --write`
+- CLI: `python3 tools/evaluate_prompts.py --root . run --extract <jsonl> --write`
+- Classify from counts only: `python3 tools/evaluate_prompts.py classify --signals session-signals/<agent>--<id>.jsonl`
 - Pipeline: `python3 tools/run_pipeline.py evaluate --agent <agent> --id <id>`
 - Calibration fixtures: `fixtures/style-sessions/`
 - Agreement bar: 80% primary-style match on the labeled mix
@@ -37,3 +38,7 @@ uyp path/to/session.jsonl
 ## GCAR closures used on this branch
 
 Session format is ADR 0007 JSONL. Excerpts must occur in the extract. Uncertain flags do not increment counts. Classifier uses signals 1–8 only. `knowledge/facts.json` holds confirmed facts for the named knowledge domains. Recommendations never switch into a style whose artifacts are missing. Skills advise only (ADR 0002).
+
+## ADRs
+
+Operating ADRs 0001, 0002, and 0005–0015 are Accepted and applied. 0003 and 0004 stay Superseded by 0009. The session log filename is `session-logs/<agent>--<session_id>.jsonl`. Fitness scoring is the `analyze-sessions` procedure plus `tools/rung.py`. Remaining automation and prove fixtures stay in `docs/SCORING-TODO.md`; that list is not a missing ADR. `rules/adopted.json` exists with an empty `adoptions` list; Accepted ADRs are the policy SSOT.

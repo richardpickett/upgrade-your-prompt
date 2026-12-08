@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -25,6 +26,7 @@ from signals import (  # noqa: E402
     classify_style,
     count_signals,
     evaluate,
+    load_signal_counts,
     signal_lines,
     write_evaluation,
 )
@@ -125,6 +127,28 @@ class CountSignalsTest(unittest.TestCase):
             self.assertTrue(any("quote" in item for item in problems))
 
 
+class AdrStatusTest(unittest.TestCase):
+    def test_operating_adrs_are_accepted(self) -> None:
+        superseded = {"0003", "0004"}
+        index = (ROOT / "adrs" / "README.md").read_text(encoding="utf-8")
+        for path in sorted((ROOT / "adrs").glob("*.md")):
+            if path.name == "README.md":
+                continue
+            adr_id = path.name.split("-", 1)[0]
+            text = path.read_text(encoding="utf-8")
+            if adr_id in superseded:
+                self.assertRegex(text, r"Status:\s*Superseded")
+                self.assertIn(f"| [{adr_id}]({path.name}) | Superseded |", index)
+                continue
+            self.assertRegex(text, r"Status:\s*Accepted")
+            self.assertIn(f"| [{adr_id}]({path.name}) | Accepted |", index)
+
+    def test_session_log_filename_uses_agent_prefix(self) -> None:
+        text = (ROOT / "adrs" / "0007-normalized-session-log.md").read_text(encoding="utf-8")
+        self.assertIn("session-logs/<agent>--<session_id>.jsonl", text)
+        self.assertNotIn("session-logs/<session-id>.jsonl", text)
+
+
 class ClassifyStyleTest(unittest.TestCase):
     def test_formulas_and_undetermined(self) -> None:
         style = classify_style({str(i): 0 for i in SIGNAL_IDS})
@@ -133,6 +157,28 @@ class ClassifyStyleTest(unittest.TestCase):
         hfl = classify_style({**{str(i): 0 for i in SIGNAL_IDS}, "1": 3})
         self.assertEqual(hfl["primary"], STYLE_HFL)
         self.assertGreaterEqual(hfl["confidence"], 0.5)
+
+    def test_classify_cli_reads_signals_without_extract(self) -> None:
+        counted = count_signals(FIXTURES / "hfl-imperative.jsonl")
+        with tempfile.TemporaryDirectory() as tmp:
+            signals = Path(tmp) / "cursor--hfl.jsonl"
+            signals.write_text("\n".join(signal_lines(counted)) + "\n", encoding="utf-8")
+            self.assertEqual(load_signal_counts(signals)["1"], counted["summary"]["counts"]["1"])
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "tools" / "evaluate_prompts.py"),
+                    "classify",
+                    "--signals",
+                    str(signals),
+                ],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            payload = json.loads(result.stdout)
+            self.assertEqual(payload["primary"], STYLE_HFL)
 
     def test_calibration_set_meets_bar(self) -> None:
         labels = json.loads((FIXTURES / "labels.json").read_text(encoding="utf-8"))

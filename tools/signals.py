@@ -470,6 +470,20 @@ def check_signal_file(extract: Path, signals: Path) -> list[str]:
     return problems
 
 
+def load_signal_counts(signals: Path) -> dict[str, int] | None:
+    """Return the 23-signal count vector from a session-signals JSONL, or None."""
+    for raw in signals.read_text(encoding="utf-8").splitlines():
+        if not raw.strip():
+            continue
+        row = json.loads(raw)
+        if row.get("record") == "signal-summary":
+            counts = row.get("counts")
+            if isinstance(counts, dict):
+                return {str(key): int(value) for key, value in counts.items()}
+            return None
+    return None
+
+
 def classify_style(counts: dict[str, int] | dict[int, int]) -> dict[str, Any]:
     """Map discriminating counts onto ADR 0011 groupings."""
     def n(signal_id: int) -> int:

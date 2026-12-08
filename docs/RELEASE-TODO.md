@@ -4,14 +4,14 @@ This is the product release for session fitness. It is not `./release` for the c
 
 ## Build
 
-- [ ] Evidence pass writes `session-evidence/<session-id>.jsonl`. One line per observed case: indicator id, rung, good or bad, turn id, quote.
+- [ ] Evidence pass writes `session-evidence/<agent>--<session-id>.jsonl`. One line per observed case: indicator id, rung, good or bad, turn id, quote.
 - [ ] A human prompt passes a rung only when every case on that rung in that prompt is good.
 - [ ] Per rung, report n, k, pass rate k/n, and Wilson 95% lower bound (strength).
 - [ ] Headline rung is the highest rung with pass rate at least 80% and strength at least 50%, and every lower occupied rung clearing both. Occupied rungs must be a contiguous block from rung 1.
 - [ ] A rung that misses either line is shown and is not the headline. The critique asks for a longer session.
-- [ ] Critique `session-critiques/<session-id>.md` reads the evidence file. Summary and rung on top. Advice only.
+- [ ] Critique `session-critiques/<agent>--<session-id>.md` reads the evidence file. Summary and rung on top. Advice only.
 - [ ] Session list prints id, time, agent, and human prompt count. The count is not a score.
-- [ ] Score skill matches ADR 0008. It does not emit area scores or a composite.
+- [x] Score skill matches ADR 0008 (`analyze-sessions`). It does not emit area scores or a composite.
 
 ## Prove
 

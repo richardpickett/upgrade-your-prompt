@@ -34,7 +34,7 @@ Fail any blocking row: leave the status at `exported`. Do not mark `analyzed`.
 5. Write `session-observations/<agent>--<id>.jsonl` for prompt shapes, goal types, and techniques that match no factor. These do not move the rung.
 6. Write `session-critiques/<agent>--<id>.md`. Summary first, then the named outcome, then quotes. The audience is the author.
 7. Run `python3 tools/run_pipeline.py accept --agent <agent> --id <id>`.
-8. Run `python3 tools/evaluate_prompts.py run --extract session-logs/<agent>--<id>.jsonl --write`. Quote failures on the signal file are a style-path miss; they do not un-mark `analyzed`.
+8. Run `python3 tools/evaluate_prompts.py --root . run --extract session-logs/<agent>--<id>.jsonl --write`. Quote failures on the signal file are a style-path miss; they do not un-mark `analyzed`.
 9. Do not reanalyze a row that is already `analyzed` on this engine unless the operator asked.
 
 ## Done signals

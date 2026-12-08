@@ -24,7 +24,7 @@ Fail any blocking row: do not treat the vector as input to classify-style.
 
 ## Procedure
 
-1. Run `python3 tools/evaluate_prompts.py count --extract session-logs/<agent>--<id>.jsonl --write`.
+1. Run `python3 tools/evaluate_prompts.py --root . count --extract session-logs/<agent>--<id>.jsonl --write`.
 2. If a move is visible in the extract and the command missed it, add an `occurrence` line whose quote is in the extract, then re-run the write path's check by counting quotes against the extract.
 3. If a question supplies a solution-shape, or a turn asks for both a shared record and agent memory, write `uncertain` rows instead of incrementing those counts.
 4. Do not score model text. Do not invent turns.

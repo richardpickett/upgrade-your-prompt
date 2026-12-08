@@ -24,8 +24,8 @@ Fail any blocking row: do not write a style file.
 ## Procedure
 
 1. Confirm `count-signals` passed for this id.
-2. Run `python3 tools/evaluate_prompts.py classify --extract session-logs/<agent>--<id>.jsonl`.
-3. Write the printed JSON as one JSONL line under `session-style/`.
+2. Run `python3 tools/evaluate_prompts.py classify --signals session-signals/<agent>--<id>.jsonl`.
+3. Write the printed JSON as one JSONL line under `session-style/`. Do not open the extract.
 
 ## Done signals
 

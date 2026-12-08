@@ -1,6 +1,8 @@
 # Scoring todo
 
-Remaining work to evaluate a session under ADR 0008. Not the compiler `./release`.
+Remaining work to automate session fitness under ADR 0008. Not the compiler `./release`.
+
+The live procedure is `.agents/skills/analyze-sessions/SKILL.md`. `tools/rung.py` computes the headline from an evidence file. `.agents/skills/score-sessions/SKILL.md` redirects to analyze-sessions. Filename stem is `<agent>--<id>` (ADR 0007). This list is remaining automation and prove fixtures. It is not a missing ADR.
 
 The list command already prints time, repo, topic, id, and agent. The large Cursor log `2b5fa585-079b-4cc6-9148-586e476bbe05` is extracted. Its critique still says rung 0. That score was withdrawn when questions became P01 practice.
 
@@ -10,12 +12,12 @@ The list command already prints time, repo, topic, id, and agent. The large Curs
 - [ ] One id that changes jobs is not one series. Define the split (a new finished condition that does not continue the previous one) and score each series on its own.
 - [ ] F20 is the store miss: a conclusion that never reaches an ADR, a goal, or a knowledge domain, so the next session asks the same domain again. Asking the first time is not F20.
 - [ ] Pass rate is k/n on prompts that had a case. Strength is the Wilson 95% lower bound. Headline is the highest rung at or above 80% rate and 50% strength, with every lower occupied rung clearing both, in a contiguous block from rung 1.
-- [ ] Update `.agents/skills/score-sessions/SKILL.md` so it matches ADR 0008. It still says "practice count" and "first failure," and it does not mention questions, series, strength, or the evidence file.
+- [x] `.agents/skills/score-sessions/SKILL.md` redirects to analyze-sessions. analyze-sessions is the ADR 0008 procedure.
 
 ## Build
 
-- [ ] Score only `session-logs/<id>.jsonl`. Write `session-evidence/<id>.jsonl`: one line per observed case, indicator id, rung, good or bad, turn id, quote.
-- [ ] Write `session-critiques/<id>.md` from that file. Rung, per-rung n, k, rate, and strength at the top. Advice only. No area score and no composite.
+- [ ] Score only `session-logs/<agent>--<id>.jsonl`. Write `session-evidence/<agent>--<id>.jsonl`: one line per observed case, indicator id, rung, good or bad, turn id, quote.
+- [ ] Write `session-critiques/<agent>--<id>.md` from that file. Rung, per-rung n, k, rate, and strength at the top. Advice only. No area score and no composite.
 - [ ] A rung that misses either line is shown and is not the headline. Say the sample is too thin only when strength is under 50%, not when the prompts are questions.
 - [ ] Replace the six-line evidence file and the rung-0 critique for `2b5fa585-079b-4cc6-9148-586e476bbe05` with the scorer output.
 

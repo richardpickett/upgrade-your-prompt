@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Evaluate a stored session: count signals, classify style, check prereqs, recommend.
 
+`--root` belongs on the parent parser (before the subcommand) and is also
+accepted after count, prereqs, run, and calibrate.
+
 Usage:
-  python3 tools/evaluate_prompts.py count --extract <jsonl>
+  python3 tools/evaluate_prompts.py [--root <repo>] count --extract <jsonl> [--write]
+  python3 tools/evaluate_prompts.py classify --signals <jsonl>
   python3 tools/evaluate_prompts.py classify --extract <jsonl>
-  python3 tools/evaluate_prompts.py prereqs --style collaborative
-  python3 tools/evaluate_prompts.py run --extract <jsonl> [--write] [--root <repo>]
-  python3 tools/evaluate_prompts.py calibrate --labels <json>
+  python3 tools/evaluate_prompts.py [--root <repo>] prereqs --style collaborative
+  python3 tools/evaluate_prompts.py [--root <repo>] run --extract <jsonl> [--write]
+  python3 tools/evaluate_prompts.py [--root <repo>] calibrate --labels <json>
 """
 
 from __future__ import annotations
@@ -27,6 +31,7 @@ from signals import (  # noqa: E402
     classify_style,
     count_signals,
     evaluate,
+    load_signal_counts,
     prerequisite_checks,
     signal_lines,
     write_evaluation,
@@ -52,8 +57,22 @@ def cmd_count(extract: Path, write: bool, root: Path) -> int:
     return 0
 
 
-def cmd_classify(extract: Path) -> int:
-    """Print the style classification for one extract."""
+def cmd_classify(extract: Path | None, signals: Path | None) -> int:
+    """Print the style classification from a signal file, or count then classify.
+
+    `--signals` is the ADR 0013 path: the extract is not opened.
+    `--extract` is a convenience that counts first.
+    """
+    if signals is not None:
+        counts = load_signal_counts(signals)
+        if counts is None:
+            print("missing signal-summary", file=sys.stderr)
+            return 1
+        print(json.dumps(classify_style(counts), ensure_ascii=False, indent=2))
+        return 0
+    if extract is None:
+        print("classify requires --signals or --extract", file=sys.stderr)
+        return 2
     counted = count_signals(extract)
     style = classify_style(counted["summary"]["counts"])
     print(json.dumps(style, ensure_ascii=False, indent=2))
@@ -115,7 +134,9 @@ def main() -> int:
     count.add_argument("--extract", required=True)
     count.add_argument("--write", action="store_true")
     classify = sub.add_parser("classify")
-    classify.add_argument("--extract", required=True)
+    classify_src = classify.add_mutually_exclusive_group(required=True)
+    classify_src.add_argument("--signals", help="session-signals JSONL (does not open the extract)")
+    classify_src.add_argument("--extract", help="convenience: count the extract, then classify")
     prereqs = sub.add_parser("prereqs")
     prereqs.add_argument("--style", required=True)
     run = sub.add_parser("run")
@@ -123,13 +144,23 @@ def main() -> int:
     run.add_argument("--write", action="store_true")
     calibrate = sub.add_parser("calibrate")
     calibrate.add_argument("--labels", required=True)
+    for item in (count, prereqs, run, calibrate):
+        item.add_argument(
+            "--root",
+            dest="sub_root",
+            default=None,
+            help="Repo root (also accepted before the subcommand)",
+        )
     sub.add_parser("prereq-table")
     args = parser.parse_args()
-    repo = Path(args.root)
+    repo = Path(getattr(args, "sub_root", None) or args.root)
     if args.cmd == "count":
         return cmd_count(Path(args.extract), args.write, repo)
     if args.cmd == "classify":
-        return cmd_classify(Path(args.extract))
+        return cmd_classify(
+            Path(args.extract) if args.extract else None,
+            Path(args.signals) if args.signals else None,
+        )
     if args.cmd == "prereqs":
         return cmd_prereqs(args.style, repo)
     if args.cmd == "prereq-table":
