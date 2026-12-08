@@ -144,12 +144,12 @@ class ClassifyStyleTest(unittest.TestCase):
 
 
 class PrerequisiteTest(unittest.TestCase):
-    def test_this_repo_reports_empty_facts_as_unmet(self) -> None:
+    def test_this_repo_reports_facts_populated(self) -> None:
         report = check_prerequisites(STYLE_COLLAB, ROOT)
         by_id = {row["id"]: row for row in report["checks"]}
         self.assertIn("knowledge-facts-populated", by_id)
-        self.assertFalse(by_id["knowledge-facts-populated"]["met"])
-        self.assertIn("facts.json", by_id["knowledge-facts-populated"]["evidence"])
+        self.assertTrue(by_id["knowledge-facts-populated"]["met"])
+        self.assertTrue(report["met"])
         self.assertTrue(by_id["accepted-adrs"]["met"])
         self.assertTrue(by_id["test-oracle"]["met"])
 
@@ -157,14 +157,14 @@ class PrerequisiteTest(unittest.TestCase):
 class RecommendTest(unittest.TestCase):
     def test_unmet_prereq_outranks_switch(self) -> None:
         counted = count_signals(FIXTURES / "hfl-imperative.jsonl")
-        hfl = evaluate(FIXTURES / "hfl-imperative.jsonl", ROOT)
-        self.assertNotIn("switch", [item["kind"] for item in hfl["recommendations"]])
         self.assertEqual(counted["summary"]["counts"]["1"], 1)
+        hfl = evaluate(FIXTURES / "hfl-imperative.jsonl", ROOT)
+        self.assertTrue(hfl["prerequisites"]["met"])
+        self.assertIn("switch", [item["kind"] for item in hfl["recommendations"]])
         collab = evaluate(FIXTURES / "collab-probes.jsonl", ROOT)
-        first = collab["recommendations"][0]
-        self.assertEqual(first["kind"], "supply-prereq")
-        self.assertEqual(first.get("check_id"), "knowledge-facts-populated")
-        self.assertNotIn("switch", [item["kind"] for item in collab["recommendations"]])
+        self.assertTrue(collab["prerequisites"]["met"])
+        self.assertNotIn("supply-prereq", [item["kind"] for item in collab["recommendations"]])
+        self.assertTrue(any(item["kind"] == "improve" for item in collab["recommendations"]))
 
 
 class EndToEndTest(unittest.TestCase):

@@ -27,4 +27,4 @@ Coding-agent sessions are extracted into one JSONL shape, judged for prompting f
 
 ## GCAR closures used on this branch
 
-Session format is ADR 0007 JSONL. Excerpts must occur in the extract. Uncertain flags do not increment counts. Classifier uses signals 1–8 only. Empty `knowledge/facts.json` is an unmet collaborative prerequisite. Recommendations never switch into a style whose artifacts are missing. Skills advise only (ADR 0002).
+Session format is ADR 0007 JSONL. Excerpts must occur in the extract. Uncertain flags do not increment counts. Classifier uses signals 1–8 only. `knowledge/facts.json` holds confirmed facts for the named knowledge domains. Recommendations never switch into a style whose artifacts are missing. Skills advise only (ADR 0002).
