@@ -12,10 +12,10 @@
 | [0008](0008-fitness-ladder.md) | Accepted | Fitness is the rung |
 | [0009](0009-working-set-and-stages.md) | Accepted | Working set and three stages |
 | [0010](0010-fitness-evidence-and-new-factors.md) | Accepted | Fitness evidence and new factors |
-| [0011](0011-three-groupings-ground-of-truth.md) | Proposed | Three groupings by ground of truth |
-| [0012](0012-signal-count-vector.md) | Proposed | Signal-count vector from a stored session |
-| [0013](0013-style-from-signal-counts.md) | Proposed | Style from discriminating signal counts |
-| [0014](0014-style-prerequisites.md) | Proposed | Per-style prerequisites in this repo |
-| [0015](0015-style-recommendations.md) | Proposed | Recommendations from style plus prerequisites |
+| [0011](0011-three-groupings-ground-of-truth.md) | Accepted | Three groupings by ground of truth |
+| [0012](0012-signal-count-vector.md) | Accepted | Signal-count vector from a stored session |
+| [0013](0013-style-from-signal-counts.md) | Accepted | Style from discriminating signal counts |
+| [0014](0014-style-prerequisites.md) | Accepted | Per-style prerequisites in this repo |
+| [0015](0015-style-recommendations.md) | Accepted | Recommendations from style plus prerequisites |
 
 Accepted revisions before the current file: `history/`.

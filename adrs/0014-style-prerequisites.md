@@ -1,6 +1,6 @@
 # ADR 0014: Per-style prerequisites in this repo
 
-Status: Proposed
+Status: Accepted
 Date: 2026-12-08
 
 ## Context

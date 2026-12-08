@@ -1,7 +1,7 @@
 # ADR 0011: Three groupings by ground of truth
 
-Status: Proposed
-Date: 2026-12-07
+Status: Accepted
+Date: 2026-12-08
 
 ## Context
 

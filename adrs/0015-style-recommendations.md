@@ -1,6 +1,6 @@
 # ADR 0015: Recommendations from style plus prerequisites
 
-Status: Proposed
+Status: Accepted
 Date: 2026-12-08
 
 ## Context

@@ -1,6 +1,6 @@
 # ADR 0012: Signal-count vector from a stored session
 
-Status: Proposed
+Status: Accepted
 Date: 2026-12-08
 
 ## Context
