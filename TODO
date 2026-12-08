@@ -33,3 +33,6 @@
 ✔ Branch audit — Align session-log filename `<agent>--<id>` in leftover extractors, facts, and the normalized-log plan. @done(26-12-08 01:05)
 ✔ Branch audit — Classify from signal files only; `--root` after subcommands; tests lock Accepted status. @done(26-12-08 01:05)
 ✔ Branch audit — Re-run tests and held-out evaluate; confirm prereqs and no remaining material GCAR. @done(26-12-08 01:05)
+✔ Dual-perspective capture — Split Unhelpful (present) from Absent (missing) in evaluate/uyp; emit prereq_root and gcar. @done(26-12-08 03:45)
+✔ Dual-perspective capture — Tests: uyp smoke, empty checkout no unready switch, uncertain is unhelpful, held-out absent is not unhelpful. @done(26-12-08 03:45)
+✔ Dual-perspective capture — README: git/python3, PATH, nlc hub-only, prereqs this checkout, rewrites are the skill. @done(26-12-08 03:45)

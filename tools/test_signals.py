@@ -26,6 +26,7 @@ from signals import (  # noqa: E402
     classify_style,
     count_signals,
     evaluate,
+    format_audit,
     load_signal_counts,
     signal_lines,
     write_evaluation,
@@ -212,6 +213,58 @@ class RecommendTest(unittest.TestCase):
         self.assertNotIn("supply-prereq", [item["kind"] for item in collab["recommendations"]])
         self.assertTrue(any(item["kind"] == "improve" for item in collab["recommendations"]))
 
+    def test_empty_checkout_does_not_switch_to_unready_collab(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            report = evaluate(FIXTURES / "hfl-imperative.jsonl", repo)
+            self.assertFalse(check_prerequisites(STYLE_COLLAB, repo)["met"])
+            switches = [item for item in report["recommendations"] if item["kind"] == "switch"]
+            self.assertFalse(any(item.get("to_style") == STYLE_COLLAB for item in switches))
+            self.assertTrue(any(item["kind"] == "supply-prereq" for item in report["recommendations"]))
+            self.assertEqual(report["prereq_root"], str(repo))
+
+
+class AuditViewTest(unittest.TestCase):
+    def test_heldout_collab_absent_is_not_unhelpful(self) -> None:
+        report = evaluate(FIXTURES / "heldout-collab.jsonl", ROOT)
+        self.assertEqual(report["audit"]["unhelpful"], [])
+        absent_ids = {row["signal_id"] for row in report["audit"]["absent"]}
+        self.assertIn(9, absent_ids)
+        self.assertEqual(report["recommendations"][0]["kind"], "improve")
+        self.assertEqual(report["recommendations"][0]["signal_id"], 9)
+        text = format_audit(report)
+        self.assertIn("Unhelpful (present moves that fight the style):", text)
+        self.assertIn("none detected in the extract", text)
+        self.assertIn("Absent (recommended moves not in the extract):", text)
+        self.assertIn("Signal 9", text)
+        self.assertIn("Prerequisites: all met", text)
+        self.assertIn("gcar", report)
+        self.assertTrue(report["gcar"]["constraints"])
+        self.assertTrue(any("prereq_root" in item for item in report["gcar"]["constraints"]))
+
+    def test_uncertain_leak_is_present_unhelpful(self) -> None:
+        report = evaluate(FIXTURES / "uncertain-leak.jsonl", ROOT)
+        self.assertEqual(report["counts"]["1"], 0)
+        self.assertEqual(report["counts"]["2"], 0)
+        kinds = {row["kind"] for row in report["audit"]["unhelpful"]}
+        self.assertIn("uncertain", kinds)
+        text = format_audit(report)
+        self.assertIn("Uncertain", text)
+
+    def test_uyp_smoke_prints_style_and_first_rec(self) -> None:
+        result = subprocess.run(
+            [str(ROOT / "bin" / "uyp"), str(FIXTURES / "heldout-collab.jsonl")],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Style:", result.stdout)
+        self.assertIn("collaborative", result.stdout)
+        self.assertIn("First recommendation:", result.stdout)
+        self.assertIn("Absent", result.stdout)
+        self.assertNotIn("none detected in the discriminating moves", result.stdout)
+
 
 class EndToEndTest(unittest.TestCase):
     def test_held_out_sessions_are_auditable(self) -> None:
@@ -229,6 +282,9 @@ class EndToEndTest(unittest.TestCase):
                 "style",
                 "prerequisites",
                 "recommendations",
+                "audit",
+                "gcar",
+                "prereq_root",
             ):
                 self.assertIn(key, report)
             self.assertEqual(report["style"]["primary"], item["style"])

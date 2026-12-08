@@ -900,6 +900,165 @@ def recommend(
     return actions
 
 
+def _clip_quote(text: str, limit: int = 140) -> str:
+    """Collapse whitespace and cap quote length for a human summary."""
+    clipped = " ".join((text or "").split())
+    if len(clipped) > limit:
+        return clipped[: limit - 3] + "..."
+    return clipped
+
+
+def leaking_signal_ids(primary: str) -> set[int]:
+    """Signal ids that fight the detected style when they fire as certain hits."""
+    if primary == STYLE_COLLAB:
+        return {1, 8}
+    if primary == STYLE_HFL:
+        return {8}
+    if primary == STYLE_AIA:
+        return {1}
+    return set()
+
+
+def build_audit(report: dict[str, Any]) -> dict[str, Any]:
+    """Split present-unhelpful moves from absent recommended moves.
+
+    Present-unhelpful is a leaking or uncertain hit already in the extract.
+    Absent is an improve recommendation whose signal_id did not fire.
+    This is the same split the recommender uses; the CLI must not collapse them.
+    """
+    primary = (report.get("style") or {}).get("primary") or STYLE_UNDETERMINED
+    want = leaking_signal_ids(primary)
+    unhelpful: list[dict[str, Any]] = []
+    seen: set[int] = set()
+    for row in report.get("uncertain") or []:
+        sid = int(row.get("signal_id") or 0)
+        unhelpful.append(
+            {
+                "kind": "uncertain",
+                "signal_id": sid,
+                "name": SIGNAL_NAMES.get(sid, str(sid)),
+                "turn_id": row.get("turn_id"),
+                "quote": row.get("quote") or "",
+            }
+        )
+        seen.add(sid)
+    for hit in report.get("occurrences") or []:
+        sid = int(hit.get("signal_id") or 0)
+        if sid in want and sid not in seen:
+            seen.add(sid)
+            unhelpful.append(
+                {
+                    "kind": "present",
+                    "signal_id": sid,
+                    "name": SIGNAL_NAMES.get(sid, str(sid)),
+                    "turn_id": hit.get("turn_id"),
+                    "quote": hit.get("quote") or "",
+                }
+            )
+    absent: list[dict[str, Any]] = []
+    for rec in report.get("recommendations") or []:
+        if rec.get("kind") != "improve":
+            continue
+        sid = rec.get("signal_id")
+        if not sid:
+            continue
+        absent.append(
+            {
+                "signal_id": int(sid),
+                "name": SIGNAL_NAMES.get(int(sid), str(sid)),
+                "action": rec.get("action") or "",
+                "rationale": rec.get("rationale") or "",
+            }
+        )
+    unmet = [row for row in (report.get("prerequisites") or {}).get("checks") or [] if not row.get("met")]
+    recs = report.get("recommendations") or []
+    first = recs[0] if recs else None
+    return {
+        "unhelpful": unhelpful,
+        "absent": absent,
+        "unmet_prereqs": unmet,
+        "first_recommendation": first,
+    }
+
+
+def build_gcar(report: dict[str, Any]) -> dict[str, list[str]]:
+    """Name gaps, constraints, assumptions, and residuals for this evaluation."""
+    audit = report.get("audit") or {}
+    gaps: list[str] = []
+    for row in audit.get("unmet_prereqs") or []:
+        gaps.append(f"unmet prerequisite {row.get('id')}: {row.get('evidence')}")
+    for row in audit.get("unhelpful") or []:
+        gaps.append(f"{row.get('kind')} signal {row.get('signal_id')} ({row.get('name')})")
+    for row in audit.get("absent") or []:
+        gaps.append(f"absent signal {row.get('signal_id')} ({row.get('name')})")
+    return {
+        "gaps": gaps,
+        "constraints": [
+            "Advice only (ADR 0002): do not edit logs, ADRs, facts, or standing instructions.",
+            "The subject is the human's prompting (ADR 0001); model text is context.",
+            "Style counts do not move the ADR 0008 fitness rung (ADR 0012).",
+            "classify-style opens the count vector, not the extract (ADR 0013).",
+            "Prerequisite checks inspect prereq_root (this product checkout, ADR 0014), not the session's originating project.",
+        ],
+        "assumptions": [
+            "Default recommendation weights are domain-heavy, not speed-first (ADR 0015).",
+            "An empty knowledge/facts.json facts list is an unmet collaborative prerequisite.",
+            "Uncertain collisions do not increment the count vector.",
+            "A switch is allowed only into a style whose required artifacts are met.",
+        ],
+        "residuals": [
+            "Concrete replacement prompts are written by the uyp skill, not by this engine.",
+            "Fitness-rung automation remains analyze-sessions plus tools/rung.py; this path does not score the rung.",
+        ],
+    }
+
+
+def format_audit(report: dict[str, Any]) -> str:
+    """Render the human summary uyp prints. Same distinctions as recommend()."""
+    style = report.get("style") or {}
+    prereqs = report.get("prerequisites") or {}
+    audit = report.get("audit") or build_audit(report)
+    primary = style.get("primary") or STYLE_UNDETERMINED
+    confidence = style.get("confidence")
+    lines = [
+        f"Session: {report.get('extract')}",
+        f"Style:   {primary} (confidence {confidence})",
+    ]
+    root = report.get("prereq_root") or ""
+    if prereqs.get("met"):
+        lines.append(f"Prerequisites: all met (root {root})")
+    else:
+        missing = [row.get("id") for row in audit.get("unmet_prereqs") or []]
+        lines.append(f"Prerequisites: unmet {', '.join(str(item) for item in missing) or prereqs.get('evidence')} (root {root})")
+    lines.append("Unhelpful (present moves that fight the style):")
+    unhelpful = audit.get("unhelpful") or []
+    if unhelpful:
+        for row in unhelpful[:6]:
+            label = "Uncertain " if row.get("kind") == "uncertain" else ""
+            quote = _clip_quote(str(row.get("quote") or ""))
+            extra = f" — {quote}" if quote else ""
+            lines.append(f"  - {label}{row.get('name')}{extra}")
+    else:
+        lines.append("  none detected in the extract")
+    lines.append("Absent (recommended moves not in the extract):")
+    absent = audit.get("absent") or []
+    if absent:
+        for row in absent[:6]:
+            lines.append(f"  - Signal {row.get('signal_id')} ({row.get('name')}): {row.get('action')}")
+    else:
+        lines.append("  none")
+    lines.append("First recommendation:")
+    first = audit.get("first_recommendation")
+    if first:
+        lines.append(f"  [{first.get('kind')}] {first.get('action')}")
+        if first.get("rationale"):
+            lines.append(f"  why: {first.get('rationale')}")
+    else:
+        lines.append("  none")
+    lines.append("Concrete rewrites: load the uyp skill. This command does not edit the session.")
+    return "\n".join(lines)
+
+
 def evaluate(extract: Path, repo: Path) -> dict[str, Any]:
     """Run count → classify → prereqs → recommend on one extract."""
     counted = count_signals(extract)
@@ -907,9 +1066,10 @@ def evaluate(extract: Path, repo: Path) -> dict[str, Any]:
     all_prereqs = prerequisite_checks(repo)
     prereqs = check_prerequisites(style["primary"], repo)
     recs = recommend(style, prereqs, counted["summary"]["counts"], all_prereqs)
-    return {
+    report: dict[str, Any] = {
         "engine": ENGINE,
         "extract": str(extract),
+        "prereq_root": str(repo),
         "counts": counted["summary"]["counts"],
         "summary": counted["summary"],
         "occurrences": counted["occurrences"],
@@ -919,6 +1079,9 @@ def evaluate(extract: Path, repo: Path) -> dict[str, Any]:
         "all_prerequisites": all_prereqs,
         "recommendations": recs,
     }
+    report["audit"] = build_audit(report)
+    report["gcar"] = build_gcar(report)
+    return report
 
 
 def write_evaluation(report: dict[str, Any], root: Path, stem: str) -> dict[str, Path]:

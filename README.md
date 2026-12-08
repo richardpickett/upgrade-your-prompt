@@ -1,6 +1,8 @@
 # Upgrade Your Prompt
 
-Evaluate a coding-agent session: count 23 prompting signals, classify style, check this repo’s prerequisites, and recommend the next improvement.
+Evaluate a coding-agent session: count 23 prompting signals, classify style, check this checkout’s prerequisites, and recommend the next improvement. Advice only. Style counts do not move the fitness rung.
+
+Needs `git` and `python3`.
 
 ## Install
 
@@ -8,36 +10,41 @@ Evaluate a coding-agent session: count 23 prompting signals, classify style, che
 curl -fsSL https://raw.githubusercontent.com/richardpickett/upgrade-your-prompt/cursor/record-judgment-adrs-4993/install.sh | bash
 ```
 
-That clones or updates branch `cursor/record-judgment-adrs-4993`, installs the `uyp` command into `/usr/local/bin` or `~/bin`, and copies the `uyp` skill into `~/.cursor/skills/uyp` and `~/.agents/skills/uyp`.
+That clones or updates branch `cursor/record-judgment-adrs-4993`, installs `uyp` into `/usr/local/bin` or `~/bin`, and copies the `uyp` skill into `~/.cursor/skills/uyp` and `~/.agents/skills/uyp`. If the wrapper landed in `~/bin`, add that directory to `PATH`.
 
 ## Usage
 
 ```bash
 uyp path/to/session.jsonl
-```
-
-With no file, `uyp` evaluates the newest JSONL in `session-logs/` or `fixtures/style-sessions/`.
-
-```bash
 uyp
 uyp fixtures/style-sessions/heldout-collab.jsonl
 ```
 
-The command runs `python3 tools/evaluate_prompts.py --root <repo> run --extract <file>`, then prints style, unhelpful moves, and the first recommendation.
+With no file, `uyp` evaluates the newest JSONL in `session-logs/` or `fixtures/style-sessions/`.
 
-Agents can load the `uyp` skill and be pointed at a session file for rewrite suggestions.
+`uyp` runs `python3 tools/evaluate_prompts.py --root <repo> summarize --extract <file>` and prints:
 
-## Agent workflow
+- Style and confidence
+- Prerequisites for that style, checked on this product checkout (`prereq_root`), not the session’s originating project
+- Unhelpful: present leaking or uncertain moves already in the extract
+- Absent: recommended moves that did not fire (missing signals)
+- First recommendation (`supply-prereq`, `improve`, or `switch`)
+
+It does not print a rewritten prompt. Load the `uyp` skill and point an agent at the session file for concrete rewrites. Nothing applies those rewrites.
+
+## Agent workflow (hub)
+
+Not required for `uyp`.
 
 1. `/interview` — goals, requirements, knowledge domains
 2. `/planit` — bind, generate, gate, verify (`./nlc verify`)
 
-## Verify and ship
+## Verify
+
+Product style path:
 
 ```bash
-./nlc verify-deep
-./nlc verify
-./nlc ship-check
+python3 -m unittest tools.test_pipeline tools.test_signals
 ```
 
-Verify PASS ≠ shipped. Human `Released-by:` on `CONFIRM.md` when required. See `docs/nlc/APP-VERIFY.md` in the hub for custom fitness.
+`./nlc verify` and `./nlc verify-deep` need a vendored compiler hub (`.nlc/hub`, gitignored). They are not the `uyp` gate. Verify PASS ≠ shipped. Human `Released-by:` on `CONFIRM.md` when required.

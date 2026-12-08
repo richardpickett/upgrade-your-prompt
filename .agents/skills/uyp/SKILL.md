@@ -16,8 +16,8 @@ Binds: ADR 0001, ADR 0002, ADR 0011, ADR 0012, ADR 0013, ADR 0014, ADR 0015. Rul
 | --- | --- | --- |
 | Session file | yes | The operator named a JSONL path, or `uyp` found the newest file in `session-logs/` or `fixtures/style-sessions/`. |
 | Extract only | yes | The only session input opened is that JSONL. No `~/.cursor` store, `store.db`, or live harness path is opened. |
-| Engine ran | yes | `uyp <file>` or `python3 tools/evaluate_prompts.py --root <repo> run --extract <file>` exits 0. |
-| Unhelpful named | yes | Each unhelpful human turn cites a signal id and a quote that occurs in the extract. |
+| Engine ran | yes | `uyp <file>` or `python3 tools/evaluate_prompts.py --root <repo> summarize --extract <file>` exits 0. |
+| Unhelpful named | yes | Present leaking or uncertain moves cite a signal id and a quote that occurs in the extract. Missing signals are listed as Absent, not Unhelpful. |
 | Rewrites | yes | Each rewrite is a full replacement prompt for that turn, in PROF (Probe / Rule / Outcome / Fact) when the style is collaborative. |
 | Advice only | yes | No session log, ADR, fact, or standing instruction is edited. |
 
@@ -35,15 +35,16 @@ Fail any blocking row: stop. Do not invent turns.
    If `uyp` is not on PATH:
 
    ```bash
-   python3 tools/evaluate_prompts.py --root . run --extract path/to/session.jsonl
+   python3 tools/evaluate_prompts.py --root . summarize --extract path/to/session.jsonl
    ```
 
-3. Read the printed style, unhelpful moves, and first recommendation. The JSON from `evaluate_prompts.py run` is the auditable record (counts, excerpts, uncertain flags, prereqs, actions).
+   The JSON record is `python3 tools/evaluate_prompts.py --root . run --extract path/to/session.jsonl` (`audit` and `gcar` included). Prerequisite checks use this product checkout (`prereq_root`), not the session's originating project.
+3. Read Style, Prerequisites, Unhelpful, Absent, and First recommendation. Unhelpful is a present leaking or uncertain move. Absent is a recommended signal that did not fire. Do not call a missing signal Unhelpful.
 4. Mark a human turn unhelpful when:
    - It is an uncertain leaking probe (question plus solution-shape; signals 1 and 2).
    - Style is collaborative and the turn supplies a solution-shape (signal 1) or asks only for agent-internal memory (signal 8).
    - Style is human-front-loaded and the turn asks the agent to keep the lesson in its own memory instead of stating the spec (signal 8).
-5. For each unhelpful turn, quote the extract, name the signal, and write a replacement prompt:
+5. For each unhelpful turn, and for each Absent improve action that names a turn you can quote, write a replacement prompt:
    - Collaborative: a non-leaking Probe, plus any missing Fact, Rule, or Outcome. Do not include how to implement.
    - Human-front-loaded: keep the spec; add a fail-able check, an example that matches the rule, or a scope limit.
    - Agent-internal: keep the goal and success signal; do not paste a solution-shape.
@@ -51,6 +52,6 @@ Fail any blocking row: stop. Do not invent turns.
 
 ## Done signals
 
-- Style, unmet prerequisites, and the first recommended action are stated.
+- Style, unmet prerequisites, Unhelpful, Absent, and the first recommended action are stated.
 - Every unhelpful turn has an excerpt from the extract and a concrete rewrite.
 - The session file is unchanged.

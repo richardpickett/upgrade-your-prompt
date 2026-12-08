@@ -10,6 +10,7 @@ Usage:
   python3 tools/evaluate_prompts.py classify --extract <jsonl>
   python3 tools/evaluate_prompts.py [--root <repo>] prereqs --style collaborative
   python3 tools/evaluate_prompts.py [--root <repo>] run --extract <jsonl> [--write]
+  python3 tools/evaluate_prompts.py [--root <repo>] summarize --extract <jsonl>
   python3 tools/evaluate_prompts.py [--root <repo>] calibrate --labels <json>
 """
 
@@ -31,6 +32,7 @@ from signals import (  # noqa: E402
     classify_style,
     count_signals,
     evaluate,
+    format_audit,
     load_signal_counts,
     prerequisite_checks,
     signal_lines,
@@ -94,12 +96,15 @@ def cmd_run(extract: Path, write: bool, repo: Path) -> int:
     printable = {
         "engine": report["engine"],
         "extract": report["extract"],
+        "prereq_root": report["prereq_root"],
         "counts": report["counts"],
         "occurrences": report["occurrences"],
         "uncertain": report["uncertain"],
         "style": report["style"],
         "prerequisites": report["prerequisites"],
         "recommendations": report["recommendations"],
+        "audit": report["audit"],
+        "gcar": report["gcar"],
     }
     print(json.dumps(printable, ensure_ascii=False, indent=2))
     if write:
@@ -110,6 +115,12 @@ def cmd_run(extract: Path, write: bool, repo: Path) -> int:
             for item in problems:
                 print(item, file=sys.stderr)
             return 1
+    return 0
+
+
+def cmd_summarize(extract: Path, repo: Path) -> int:
+    """Print the human audit summary used by `uyp`."""
+    print(format_audit(evaluate(extract, repo)))
     return 0
 
 
@@ -142,9 +153,11 @@ def main() -> int:
     run = sub.add_parser("run")
     run.add_argument("--extract", required=True)
     run.add_argument("--write", action="store_true")
+    summarize = sub.add_parser("summarize")
+    summarize.add_argument("--extract", required=True)
     calibrate = sub.add_parser("calibrate")
     calibrate.add_argument("--labels", required=True)
-    for item in (count, prereqs, run, calibrate):
+    for item in (count, prereqs, run, summarize, calibrate):
         item.add_argument(
             "--root",
             dest="sub_root",
@@ -168,6 +181,8 @@ def main() -> int:
         return 0
     if args.cmd == "run":
         return cmd_run(Path(args.extract), args.write, repo)
+    if args.cmd == "summarize":
+        return cmd_summarize(Path(args.extract), repo)
     return cmd_calibrate(Path(args.labels), repo)
 
 

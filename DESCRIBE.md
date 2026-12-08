@@ -29,7 +29,8 @@ uyp path/to/session.jsonl
 
 - Rules: `docs/signal-decision-rules.md`
 - Engine: `tools/signals.py` (`ENGINE = 2026-12-08-signals-v1`)
-- CLI: `python3 tools/evaluate_prompts.py --root . run --extract <jsonl> --write`
+- CLI JSON: `python3 tools/evaluate_prompts.py --root . run --extract <jsonl> --write`
+- Human summary (`uyp`): `python3 tools/evaluate_prompts.py --root . summarize --extract <jsonl>`
 - Classify from counts only: `python3 tools/evaluate_prompts.py classify --signals session-signals/<agent>--<id>.jsonl`
 - Pipeline: `python3 tools/run_pipeline.py evaluate --agent <agent> --id <id>`
 - Calibration fixtures: `fixtures/style-sessions/`
@@ -37,7 +38,7 @@ uyp path/to/session.jsonl
 
 ## GCAR closures used on this branch
 
-Session format is ADR 0007 JSONL. Excerpts must occur in the extract. Uncertain flags do not increment counts. Classifier uses signals 1–8 only. `knowledge/facts.json` holds confirmed facts for the named knowledge domains. Recommendations never switch into a style whose artifacts are missing. Skills advise only (ADR 0002).
+Session format is ADR 0007 JSONL. Excerpts must occur in the extract. Uncertain flags do not increment counts. Classifier uses signals 1–8 only. `knowledge/facts.json` holds confirmed facts for the named knowledge domains. Recommendations never switch into a style whose artifacts are missing. Skills advise only (ADR 0002). The human summary splits Unhelpful (present leaking/uncertain) from Absent (missing recommended signals). Prerequisite checks inspect `prereq_root` (this checkout), not the session's originating project. Concrete rewrites stay with the `uyp` skill.
 
 ## ADRs
 
