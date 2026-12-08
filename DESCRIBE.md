@@ -16,6 +16,15 @@ Coding-agent sessions are extracted into one JSONL shape, judged for prompting f
 2. Agent-internal accumulation — the agent stores lessons in its own memory.
 3. Collaborative / inverted — PROF (Probe / Rule / Outcome / Fact); ground of truth is the shared record plus non-leaking probes.
 
+## Install and `uyp`
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/richardpickett/upgrade-your-prompt/cursor/record-judgment-adrs-4993/install.sh | bash
+uyp path/to/session.jsonl
+```
+
+`install.sh` clones or updates branch `cursor/record-judgment-adrs-4993`, installs `uyp` to `/usr/local/bin` or `~/bin`, and copies `.agents/skills/uyp/SKILL.md` to `~/.cursor/skills/uyp` and `~/.agents/skills/uyp`.
+
 ## Style evaluation
 
 - Rules: `docs/signal-decision-rules.md`
