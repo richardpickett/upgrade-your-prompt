@@ -201,6 +201,10 @@ def excerpt(text: str, match: re.Match[str] | None, fallback: str) -> str:
         return clip
     start = max(0, match.start() - 40)
     end = min(len(text), match.end() + 80)
+    while start > 0 and not text[start - 1].isspace():
+        start -= 1
+    while end < len(text) and not text[end].isspace():
+        end += 1
     clip = text[start:end].strip()
     if len(clip) > EXCERPT_LIMIT:
         clip = clip[:EXCERPT_LIMIT].rstrip()
