@@ -1,12 +1,19 @@
 # House of Quality Comparison of Prompting Groupings
 
-Greenfield / starting-from-nothing comparison.  
+Greenfield / starting-from-nothing comparison.
 Weights reflect the priority being tested. Two sets are shown.
 
 ## Groups
 1. Human-front-loaded
 2. Agent-internal accumulation
 3. Collaborative / inverted ground-of-truth
+
+## Decision trail
+An early matrix contained separate high-weight rows for compounding, capturing the why, scaling, and ground-of-truth quality. These were recognized as correlated; counting each at full weight multi-counted the same advantage. They were collapsed into two rows: “Compounds shared knowledge” and “Scales beyond any single person.”
+
+A cost row for group 3 was missing. “Setup and skilled-probe cost” was added (higher for collaborative).
+
+Iris noted that weights appeared to come from the side that wins and that a skeptical reader would call the matrix rigged. Both weight sets are therefore published, together with the disclosure that weights reflect the priority being tested. The ranking flips only under strongly speed-first priorities. Front-loading wins only when speed and existing tests clearly dominate. Under milder speed-first weights collaborative still leads.
 
 ## Whats (collapsed)
 - Requires complete prior knowledge (cost)
@@ -33,17 +40,17 @@ Weights reflect the priority being tested. Two sets are shown.
 | Risk of unconscious dictation     | 9   | 1        | 1      |
 
 ## Domain-heavy weights and scores
-Weights: –8, –7, 9, 8, 7, 8, 4, 3, –6  
-Scores:  
-- Human-front-loaded: –38  
-- Agent-internal: 66  
-- Collaborative: 224  
+Weights: –8, –7, 9, 8, 7, 8, 4, 3, –6
+Scores:
+- Human-front-loaded: –38
+- Agent-internal: 66
+- Collaborative: 224
 
 ## Speed-first weights and scores
-Weights: –4, –5, 3, 2, 3, 2, 10, 9, –3  
-Scores:  
-- Human-front-loaded: 113  
-- Agent-internal: 57  
-- Collaborative: 75  
+Weights: –4, –5, 3, 2, 3, 2, 10, 9, –3
+Scores:
+- Human-front-loaded: 113
+- Agent-internal: 57
+- Collaborative: 75
 
-Ranking flips only under strongly speed-first priorities. Under domain-heavy priorities collaborative leads. Front-loading wins only when speed and existing tests clearly dominate.
+Disclosure: Weights reflect the priority being tested. Domain-heavy prioritizes long-term compounding for evolving systems; speed-first prioritizes raw speed and reliability on known-pattern tasks.

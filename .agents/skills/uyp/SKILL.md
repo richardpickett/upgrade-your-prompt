@@ -50,6 +50,8 @@ Fail any blocking row: stop. Do not invent turns.
    - Agent-internal: keep the goal and success signal; do not paste a solution-shape.
 6. Repeat the first recommendation from the engine (`supply-prereq`, `improve`, or `switch`) with its rationale. Do not switch into a style whose prerequisites are unmet.
 
+Spirit: rewrites preserve the user's intent while changing the move. When the detected style is collaborative, never introduce a solution-shape. Cite only excerpts that exist in the extract. Advice only; do not edit the session or the repo.
+
 ## Done signals
 
 - Style, unmet prerequisites, Unhelpful, Absent, and the first recommended action are stated.

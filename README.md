@@ -48,3 +48,15 @@ python3 -m unittest tools.test_pipeline tools.test_signals
 ```
 
 `./nlc verify` and `./nlc verify-deep` need a vendored compiler hub (`.nlc/hub`, gitignored). They are not the `uyp` gate. Verify PASS ≠ shipped. Human `Released-by:` on `CONFIRM.md` when required.
+
+## Start here for agents
+
+Read these in order before extending the style path:
+1. docs/origin-and-spirit.md
+2. adrs/0011-three-groupings-ground-of-truth.md
+3. docs/literature-grounding.md
+4. docs/house-of-quality-comparison.md
+5. docs/signal-decision-rules.md
+6. docs/gcar-operating-rhythm.md
+
+Style evaluation is a parallel instrument. It does not move the ADR 0008 fitness rung. Advice only.
