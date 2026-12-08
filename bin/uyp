@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# User-facing prompt evaluation: run the 23-signal path and print a short summary.
+set -euo pipefail
+
+root_of() {
+  local here
+  here="$(cd "$(dirname "$0")/.." && pwd)"
+  printf '%s\n' "${UYP_ROOT:-$here}"
+}
+
+ROOT="$(root_of)"
+EVAL="$ROOT/tools/evaluate_prompts.py"
+[[ -f "$EVAL" ]] || {
+  printf 'uyp: missing %s\n' "$EVAL" >&2
+  exit 1
+}
+
+find_extract() {
+  python3 - "$ROOT" <<'PY'
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+skip = {"labels.json", "heldout-labels.json"}
+cands = []
+for folder in (root / "session-logs", root / "fixtures" / "style-sessions"):
+    if not folder.is_dir():
+        continue
+    for path in folder.glob("*.jsonl"):
+        if path.name in skip or path.name.endswith("-labels.json"):
+            continue
+        cands.append(path)
+if not cands:
+    sys.exit(2)
+newest = max(cands, key=lambda item: item.stat().st_mtime)
+print(newest)
+PY
+}
+
+EXTRACT="${1:-}"
+if [[ -z "$EXTRACT" ]]; then
+  EXTRACT="$(find_extract)" || {
+    printf 'uyp: no session JSONL found in session-logs/ or fixtures/style-sessions/\n' >&2
+    exit 2
+  }
+fi
+EXTRACT="$(python3 -c 'import os,sys; print(os.path.abspath(sys.argv[1]))' "$EXTRACT")"
+[[ -f "$EXTRACT" ]] || {
+  printf 'uyp: not a file: %s\n' "$EXTRACT" >&2
+  exit 2
+}
+
+exec python3 "$EVAL" --root "$ROOT" summarize --extract "$EXTRACT"

@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "artifacts": [
+    ".agents/skills/analyze-sessions/SKILL.md",
+    ".agents/skills/check-style-prereqs/SKILL.md",
+    ".agents/skills/classify-style/SKILL.md",
+    ".agents/skills/count-signals/SKILL.md",
+    ".agents/skills/extract-sessions/SKILL.md",
+    ".agents/skills/patterns-report/SKILL.md",
+    ".agents/skills/recommend-prompt-improvements/SKILL.md",
+    ".agents/skills/run/SKILL.md",
+    ".agents/skills/scope-sessions/SKILL.md",
+    ".agents/skills/score-sessions/SKILL.md",
+    ".agents/skills/uyp/SKILL.md",
+    "bin/uyp",
+    "install.sh",
+    "docs/fitness-indicators.md",
+    "docs/plans/normalized-session-log.md",
+    "docs/signal-decision-rules.md",
+    "tools/check_evidence.py",
+    "tools/evaluate_prompts.py",
+    "tools/signals.py",
+    "tools/test_signals.py",
+    "tools/harness_extract.py",
+    "tools/inventory.py",
+    "tools/patterns_report.py",
+    "tools/run_pipeline.py",
+    "tools/rung.py",
+    "tools/session_log.py",
+    "tools/test_pipeline.py",
+    "tools/working_set.py"
+  ]
+}

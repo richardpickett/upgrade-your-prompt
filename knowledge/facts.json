@@ -1,0 +1,18 @@
+{
+  "facts": [
+    {
+      "id": "KF-prompting-fitness-rung",
+      "scope": "prompting-fitness",
+      "statement": "The headline score of a session is the ADR 0008 fitness rung, not a weighted composite.",
+      "status": "confirmed",
+      "sources": ["adrs/0008-fitness-ladder.md"]
+    },
+    {
+      "id": "KF-session-log-jsonl",
+      "scope": "coding-agent-sessions",
+      "statement": "The stored session log is one UTF-8 JSONL file at session-logs/<agent>--<session_id>.jsonl; the scorer reads only that file.",
+      "status": "confirmed",
+      "sources": ["adrs/0007-normalized-session-log.md"]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{"record": "session", "session_id": "mixed", "agent": "cursor", "missing_fields": []}
+{"record": "turn", "session_id": "mixed", "turn_id": "h1", "role": "human", "text": "Implement the parser by writing a recursive descent function in tools/parse.py."}
+{"record": "turn", "session_id": "mixed", "turn_id": "m1", "role": "model", "text": "Acknowledged."}
+{"record": "turn", "session_id": "mixed", "turn_id": "h2", "role": "human", "text": "What is still missing before a viable approach exists? The constraint is that skills must not edit standing instructions."}
+{"record": "turn", "session_id": "mixed", "turn_id": "m2", "role": "model", "text": "Acknowledged."}
