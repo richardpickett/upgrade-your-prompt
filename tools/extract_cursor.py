@@ -215,7 +215,7 @@ def extract(session_id: str) -> int:
         "missing_fields": missing,
     }
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    dest = OUT_DIR / f"{session_id}.jsonl"
+    dest = OUT_DIR / f"cursor--{session_id}.jsonl"
     lines = [json.dumps(header, ensure_ascii=False)]
     lines.extend(json.dumps(item, ensure_ascii=False) for item in turns)
     dest.write_text("\n".join(lines) + "\n", encoding="utf-8")

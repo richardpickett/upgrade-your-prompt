@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract one omp session id into session-logs/<id>.jsonl.
+"""Extract one omp session id into session-logs/omp--<id>.jsonl.
 
 Shape source: omp session 01a1e27f-a64f-7093-9db3-25e826b5b779.
 Line types used: session, message. Roles: user, assistant, toolResult.
@@ -160,7 +160,7 @@ def extract(session_id: str) -> int:
         "missing_fields": [],
     }
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    dest = OUT_DIR / f"{session_id}.jsonl"
+    dest = OUT_DIR / f"omp--{session_id}.jsonl"
     lines = [json.dumps(header, ensure_ascii=False)]
     lines.extend(json.dumps(item, ensure_ascii=False) for item in turns)
     dest.write_text("\n".join(lines) + "\n", encoding="utf-8")

@@ -1,6 +1,6 @@
 # Normalized session log plan
 
-Status: shape and directories chosen. Fixtures are in `fixtures/session-logs/`. Do not write an extractor or a scorer from this file.
+Status: applied. Live extract is `tools/harness_extract.py` via `python3 tools/run_pipeline.py export`. Filename is `<agent>--<session_id>.jsonl`. Style-eval fixtures are `fixtures/style-sessions/`. The original `fixtures/session-logs/` files named in the decision record were not committed. Field rules below still bind. This file is not an extractor procedure.
 
 Binds: ADR 0007, ADR 0009, ADR 0010. The file name is `<agent>--<session_id>.jsonl`. Agents are `cursor`, `copilot`, `codex`, `omp`, and `pi`. A file change is path plus operation. File bodies are not stored.
 
@@ -21,7 +21,7 @@ Default-closed. No extractor starts until every blocking row is true on the deci
 
 ## What this plan decides
 
-ADR 0007 left the file format open. The stored shape is JSONL. This plan does not pull sessions.
+ADR 0007 names JSONL at `session-logs/<agent>--<session_id>.jsonl`. This plan holds the field rules. It does not pull sessions.
 
 The scorer's only input is the stored JSONL for the ids it was given. Raw harness files stay on the extractor side of ADR 0004.
 
@@ -81,8 +81,8 @@ Done on 2026-11-16. These rows are the format pass. They are not an extractor.
 | # | Produced | Where |
 | --- | --- | --- |
 | 1 | Three fixture logs, no copied prompt prose | `fixtures/session-logs/cursor-fixture-001.jsonl`, `omp-fixture-001.jsonl`, `copilot-fixture-001.jsonl` |
-| 2 | Directories | Extracted logs: `session-logs/<session-id>.jsonl`. Critiques: `session-critiques/<session-id>.md`. Fixtures stay under `fixtures/session-logs/` and are not extracts. |
-| 3 | Scorer read | The scorer reads only `session-logs/<session-id>.jsonl`. Cursor `store.db`, omp session jsonl, and Copilot `chatSessions` are out of bounds. |
+| 2 | Directories | Extracted logs: `session-logs/<agent>--<session_id>.jsonl`. Critiques: `session-critiques/<agent>--<session_id>.md`. Style-eval fixtures stay under `fixtures/style-sessions/` and are not extracts. |
+| 3 | Scorer read | The scorer reads only `session-logs/<agent>--<session_id>.jsonl`. Cursor `store.db`, omp session jsonl, and Copilot `chatSessions` are out of bounds. |
 | 4 | Warning | When `missing_fields` is non-empty, the report's first lines include: the score may be off because the harness log did not contain the missing fields. |
 
 ## Not in this plan

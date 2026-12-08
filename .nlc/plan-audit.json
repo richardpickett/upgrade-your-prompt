@@ -3,7 +3,7 @@
   "producer_role": "bbp-proposer",
   "adversarial_auditor_role": "bbp-reviewer",
   "ssot_leaf_ids": [
-    "adr-0007-stay-proposed",
+    "adr-0007-normalized-session-log",
     "adr-0009-working-set",
     "adr-0010-fitness-evidence",
     "copilot-chat-stores",

@@ -1,7 +1,8 @@
 # ADR 0001: Score the human's prompting
 
-Status: Proposed
-Date: 2026-11-16
+- Status: Accepted
+- Date: 2026-12-08
+- Deciders: practice maintainer
 
 ## Context
 
@@ -13,4 +14,4 @@ The critique scores the human's prompting only. Model replies, tool calls, and t
 
 ## Consequences
 
-Steering scores whether the next human prompt corrected a failure. The failure itself stays off the composite. Task success is context, not the score.
+Steering scores whether the next human prompt corrected a failure. The failure itself stays off the headline rung (ADR 0008). Task success is context, not the score.

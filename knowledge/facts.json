@@ -10,7 +10,7 @@
     {
       "id": "KF-session-log-jsonl",
       "scope": "coding-agent-sessions",
-      "statement": "The stored session log is one UTF-8 JSONL file per session id; the scorer reads only that file.",
+      "statement": "The stored session log is one UTF-8 JSONL file at session-logs/<agent>--<session_id>.jsonl; the scorer reads only that file.",
       "status": "confirmed",
       "sources": ["adrs/0007-normalized-session-log.md"]
     }

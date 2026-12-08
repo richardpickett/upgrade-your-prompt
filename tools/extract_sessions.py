@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Run the three shape jobs for one or more ids.
+"""List or extract named ids through the three leftover shape jobs.
 
+Live export is `python3 tools/run_pipeline.py export` (ADR 0007 filename
+`session-logs/<agent>--<session_id>.jsonl`). These jobs write that same stem.
 A not-found or TODO from one shape does not stop the other shapes.
 """
 

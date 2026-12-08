@@ -1,7 +1,8 @@
 # ADR 0006: Explicit skills; compiler is a reference
 
-Status: Proposed
-Date: 2026-11-16
+- Status: Accepted
+- Date: 2026-12-08
+- Deciders: practice maintainer
 
 ## Context
 

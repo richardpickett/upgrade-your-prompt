@@ -1,7 +1,8 @@
 # ADR 0002: Advice only
 
-Status: Proposed
-Date: 2026-11-16
+- Status: Accepted
+- Date: 2026-12-08
+- Deciders: practice maintainer
 
 ## Context
 
