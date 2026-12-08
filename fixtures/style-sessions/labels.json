@@ -1,0 +1,33 @@
+{
+  "bar": 0.8,
+  "sessions": [
+    {
+      "path": "fixtures/style-sessions/hfl-imperative.jsonl",
+      "style": "human-front-loaded"
+    },
+    {
+      "path": "fixtures/style-sessions/hfl-example-driven.jsonl",
+      "style": "human-front-loaded"
+    },
+    {
+      "path": "fixtures/style-sessions/aia-reflection.jsonl",
+      "style": "agent-internal"
+    },
+    {
+      "path": "fixtures/style-sessions/collab-probes.jsonl",
+      "style": "collaborative"
+    },
+    {
+      "path": "fixtures/style-sessions/collab-indirect.jsonl",
+      "style": "collaborative"
+    },
+    {
+      "path": "fixtures/style-sessions/collab-minimal.jsonl",
+      "style": "collaborative"
+    },
+    {
+      "path": "fixtures/style-sessions/mixed.jsonl",
+      "style": "collaborative"
+    }
+  ]
+}

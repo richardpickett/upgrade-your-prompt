@@ -54,3 +54,6 @@ See also:
 - [House of Quality comparison](../house-of-quality-comparison.md)
 - [PROF and complete signal set](../prof-and-signal-set.md)
 - [Self-assessment and style-robust detector](../self-assessment-and-detector.md)
+- [Signal decision rules](../signal-decision-rules.md)
+
+Style evaluation is a parallel instrument (ADR 0012–0015). It does not add fitness indicator rows and does not move the rung.

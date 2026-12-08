@@ -5,6 +5,7 @@ Usage:
   python3 tools/run_pipeline.py scope --text "all"
   python3 tools/run_pipeline.py scope --text "all from the last month" --remove-analyses
   python3 tools/run_pipeline.py export
+  python3 tools/run_pipeline.py evaluate --agent cursor --id <id>
   python3 tools/run_pipeline.py report
 """
 
@@ -20,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 from check_evidence import check  # noqa: E402
+from signals import check_signal_file, evaluate, write_evaluation  # noqa: E402
 from harness_extract import (  # noqa: E402
     extract_codex,
     extract_copilot,
@@ -103,7 +105,15 @@ def cmd_scope(text: str, remove: bool | None) -> int:
         return 3
     for row in delete_rows:
         stem = f"{row['agent']}--{row['session_id']}"
-        for folder in ("session-evidence", "session-critiques", "session-observations"):
+        for folder in (
+            "session-evidence",
+            "session-critiques",
+            "session-observations",
+            "session-signals",
+            "session-style",
+            "session-prereqs",
+            "session-recommendations",
+        ):
             path = ROOT / folder / f"{stem}.jsonl"
             md = ROOT / folder / f"{stem}.md"
             if path.is_file():
@@ -163,6 +173,24 @@ def cmd_accept(agent: str, session_id: str) -> int:
     return 0
 
 
+def cmd_evaluate(agent: str, session_id: str) -> int:
+    """Count signals, classify style, check prereqs, and write sidecars."""
+    stem = f"{agent}--{session_id}"
+    extract = ROOT / "session-logs" / f"{stem}.jsonl"
+    if not extract.is_file():
+        print("missing extract")
+        return 1
+    report = evaluate(extract, ROOT)
+    write_evaluation(report, ROOT, stem)
+    problems = check_signal_file(extract, ROOT / "session-signals" / f"{stem}.jsonl")
+    if problems:
+        for item in problems:
+            print(item)
+        return 1
+    print(f"style {report['style']['primary']}")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Working-set pipeline")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -176,6 +204,9 @@ def main() -> int:
     accept = sub.add_parser("accept")
     accept.add_argument("--agent", required=True)
     accept.add_argument("--id", required=True)
+    ev = sub.add_parser("evaluate")
+    ev.add_argument("--agent", required=True)
+    ev.add_argument("--id", required=True)
     sub.add_parser("report")
     args = parser.parse_args()
     if args.cmd == "scope":
@@ -187,6 +218,8 @@ def main() -> int:
         return cmd_pending()
     if args.cmd == "accept":
         return cmd_accept(args.agent, args.id)
+    if args.cmd == "evaluate":
+        return cmd_evaluate(args.agent, args.id)
     write_report(ROOT)
     print("report")
     return 0

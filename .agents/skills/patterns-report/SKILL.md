@@ -14,9 +14,10 @@ Binds: ADR 0005, ADR 0008, ADR 0009.
 
 | Criterion | Blocking? | Pass when |
 | --- | --- | --- |
-| Analyses only | yes | `python3 tools/run_pipeline.py report` reads `session-evidence/`, `session-critiques/`, and `session-observations/` and does not open `session-logs/` or a home-directory store. |
+| Analyses only | yes | `python3 tools/run_pipeline.py report` reads `session-evidence/`, `session-critiques/`, `session-observations/`, `session-style/`, and `session-recommendations/` and does not open `session-logs/` or a home-directory store. |
 | Rung per session | yes | Each section states `Headline rung:` as an integer. |
 | Observations included | yes | Observation lines from the analysis files are listed under that session and are not scored. |
+| Style included | no | When a style sidecar exists, the section states `Primary style:` and does not change the rung. |
 
 Fail any blocking row: do not overwrite `patterns-report.md`.
 

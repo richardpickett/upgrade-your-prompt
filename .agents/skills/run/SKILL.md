@@ -27,7 +27,7 @@ Fail any blocking row: stop that stage. Leave later stages unrun.
 
 1. Scope sentence present: run `.agents/skills/scope-sessions/SKILL.md`. On `ask-remove`, stop.
 2. Run `.agents/skills/extract-sessions/SKILL.md`.
-3. Run `python3 tools/run_pipeline.py pending`. For each printed line, run `.agents/skills/analyze-sessions/SKILL.md`.
+3. Run `python3 tools/run_pipeline.py pending`. For each printed line, run `.agents/skills/analyze-sessions/SKILL.md` (fitness evidence, then `evaluate_prompts.py run --write`).
 4. Run `.agents/skills/patterns-report/SKILL.md`.
 
 ## Done signals

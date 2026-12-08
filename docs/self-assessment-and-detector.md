@@ -25,3 +25,25 @@ To work across prompting styles (not only one person’s):
 4. Measure cross-style agreement; revise until acceptable.
 5. Audit on held-out sessions from at least two styles.
 6. Freeze skill + calibration note listing covered styles and residual uncertainties.
+
+## Frozen calibration note (2026-12-08)
+
+Covered styles in `fixtures/style-sessions/`:
+
+- Imperative front-loaded (`hfl-imperative`)
+- Example-driven front-loaded (`hfl-example-driven`)
+- Agent-internal reflection (`aia-reflection`)
+- Collaborative probes with facts/rules (`collab-probes`)
+- Heavy indirect record reference (`collab-indirect`)
+- Minimal question sequence (`collab-minimal`)
+- Mixed turns (`mixed`)
+
+Bar: primary-style agreement ≥ 80%. The labeled calibration set is 7/7. Held-out: `heldout-collab`, `heldout-hfl`.
+
+Residual uncertainties:
+
+- A question that contains a solution-shape is flagged uncertain (signals 1 and 2) and does not vote.
+- Shared-record plus agent-memory in one turn is flagged uncertain (signals 7 and 8).
+- Bare "must" in format or success language is not a PROF rule; format is signal 18.
+
+Command: `python3 tools/evaluate_prompts.py calibrate --labels fixtures/style-sessions/labels.json`.

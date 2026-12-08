@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Judge the person's prompting. Advice only. Do not change the repo, standing instructions, or harness logs.
 
-Binds: ADR 0001, ADR 0002, ADR 0005, ADR 0008, ADR 0009, ADR 0010. Factors: `docs/fitness-indicators.md`.
+Binds: ADR 0001, ADR 0002, ADR 0005, ADR 0008, ADR 0009, ADR 0010, ADR 0012, ADR 0013, ADR 0014, ADR 0015. Factors: `docs/fitness-indicators.md`. Style path: `docs/signal-decision-rules.md`.
 
 ## Gate (default-closed)
 
@@ -21,6 +21,7 @@ Binds: ADR 0001, ADR 0002, ADR 0005, ADR 0008, ADR 0009, ADR 0010. Factors: `doc
 | No new factor | yes | An observation file contains no new indicator id. |
 | Finished or not | yes | The critique names the outcome, or says the work was not finished because the outcome cannot be named or the finish is not shown. |
 | Rung only | yes | The headline is the integer from ADR 0008. No weight and no area score. |
+| Style sidecars | no | When `session-signals/` is written, every excerpt occurs in the extract and the style file names a primary grouping. Style counts do not move the rung. |
 
 Fail any blocking row: leave the status at `exported`. Do not mark `analyzed`.
 
@@ -33,7 +34,8 @@ Fail any blocking row: leave the status at `exported`. Do not mark `analyzed`.
 5. Write `session-observations/<agent>--<id>.jsonl` for prompt shapes, goal types, and techniques that match no factor. These do not move the rung.
 6. Write `session-critiques/<agent>--<id>.md`. Summary first, then the named outcome, then quotes. The audience is the author.
 7. Run `python3 tools/run_pipeline.py accept --agent <agent> --id <id>`.
-8. Do not reanalyze a row that is already `analyzed` on this engine unless the operator asked.
+8. Run `python3 tools/evaluate_prompts.py run --extract session-logs/<agent>--<id>.jsonl --write`. Quote failures on the signal file are a style-path miss; they do not un-mark `analyzed`.
+9. Do not reanalyze a row that is already `analyzed` on this engine unless the operator asked.
 
 ## Done signals
 

@@ -37,3 +37,5 @@ The human informs until the agent owns a viable approach; the agent updates the 
 Counts are kept per signal. Multiple signals and multiple occurrences per turn are allowed.  
 Group membership is read from the discriminating layer; quality inside any group is read from the universal layer.  
 Indirect references to ADRs or knowledge domains count as signal 7.
+
+Executable rules: `docs/signal-decision-rules.md` and `tools/signals.py`. A count above zero requires an excerpt. Uncertain flags do not increment counts.

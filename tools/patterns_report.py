@@ -40,6 +40,25 @@ def build(root: Path) -> str:
                 if line.strip():
                     item = json.loads(line)
                     lines.append(f"- {item.get('kind')}: {item.get('text')}")
+        style_path = root / "session-style" / f"{path.stem}.jsonl"
+        if style_path.is_file():
+            style = json.loads(style_path.read_text(encoding="utf-8").splitlines()[0])
+            lines.append("")
+            lines.append(
+                f"Primary style: {style.get('primary')} "
+                f"(confidence {style.get('confidence')})"
+            )
+        rec_path = root / "session-recommendations" / f"{path.stem}.jsonl"
+        if rec_path.is_file():
+            rec = json.loads(rec_path.read_text(encoding="utf-8").splitlines()[0])
+            actions = rec.get("actions") or []
+            if actions:
+                lines.append("")
+                lines.append("Prompt recommendations:")
+                for item in actions[:5]:
+                    lines.append(
+                        f"- ({item.get('kind')}) {item.get('action')}"
+                    )
         lines.append("")
     return "\n".join(lines)
 

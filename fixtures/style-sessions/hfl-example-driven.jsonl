@@ -1,0 +1,3 @@
+{"record": "session", "session_id": "hfl-example-driven", "agent": "cursor", "missing_fields": []}
+{"record": "turn", "session_id": "hfl-example-driven", "turn_id": "h1", "role": "human", "text": "Here is a worked example of a good prompt: 'Write tests first then the function'. Implement it this way using the example as the spec. Output must be JSONL."}
+{"record": "turn", "session_id": "hfl-example-driven", "turn_id": "m1", "role": "model", "text": "Acknowledged."}
