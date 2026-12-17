@@ -6,7 +6,7 @@ Each row is labeled `effectiveness` or `efficiency` by ADR 0010. A row counts on
 
 Plain-language meaning and remediation: `docs/fitness/<id>.md`.
 
-A practice row is required for its rung. A failure row on rung N holds the session on N-1.
+A practice row is required for its rung. A failure row on rung N lowers that rung's pass rate; the rung drops when its rate falls under 80% or its strength under 50% (ADR 0008).
 
 | Id | Rung | Result | Kind | Item | Check |
 | --- | --- | --- | --- | --- | --- | --- |
