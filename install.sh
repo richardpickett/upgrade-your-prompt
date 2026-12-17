@@ -3,7 +3,7 @@
 set -euo pipefail
 
 REPO_URL="${UYP_REPO:-https://github.com/richardpickett/upgrade-your-prompt.git}"
-BRANCH="${UYP_BRANCH:-cursor/record-judgment-adrs-4993}"
+BRANCH="${UYP_BRANCH:-main}"
 DEST="${UYP_HOME:-$HOME/.upgrade-your-prompt}"
 SKILL_SRC=""
 

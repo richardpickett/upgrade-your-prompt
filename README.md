@@ -7,10 +7,10 @@ Needs `git` and `python3`.
 ## Install
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/richardpickett/upgrade-your-prompt/cursor/record-judgment-adrs-4993/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/richardpickett/upgrade-your-prompt/main/install.sh | bash
 ```
 
-That clones or updates branch `cursor/record-judgment-adrs-4993`, installs `uyp` into `/usr/local/bin` or `~/bin`, and copies the `uyp` skill into `~/.cursor/skills/uyp` and `~/.agents/skills/uyp`. If the wrapper landed in `~/bin`, add that directory to `PATH`.
+That clones or updates branch `main`, installs `uyp` into `/usr/local/bin` or `~/bin`, and copies the `uyp` skill into `~/.cursor/skills/uyp` and `~/.agents/skills/uyp`. If the wrapper landed in `~/bin`, add that directory to `PATH`.
 
 ## Usage
 

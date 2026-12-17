@@ -19,11 +19,11 @@ Coding-agent sessions are extracted into one JSONL shape, judged for prompting f
 ## Install and `uyp`
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/richardpickett/upgrade-your-prompt/cursor/record-judgment-adrs-4993/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/richardpickett/upgrade-your-prompt/main/install.sh | bash
 uyp path/to/session.jsonl
 ```
 
-`install.sh` clones or updates branch `cursor/record-judgment-adrs-4993`, installs `uyp` to `/usr/local/bin` or `~/bin`, and copies `.agents/skills/uyp/SKILL.md` to `~/.cursor/skills/uyp` and `~/.agents/skills/uyp`.
+`install.sh` clones or updates branch `main`, installs `uyp` to `/usr/local/bin` or `~/bin`, and copies `.agents/skills/uyp/SKILL.md` to `~/.cursor/skills/uyp` and `~/.agents/skills/uyp`.
 
 ## Style evaluation
 
