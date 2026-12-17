@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from rung import headline
+from score import score_session
 
 
 def build(root: Path) -> str:
@@ -20,15 +20,20 @@ def build(root: Path) -> str:
         lines.append("")
         return "\n".join(lines)
     for path in files:
-        rows = []
-        for line in path.read_text(encoding="utf-8").splitlines():
-            if line.strip():
-                rows.append(json.loads(line))
-        score = headline(rows)
+        series_file = root / "session-series" / f"{path.stem}.jsonl"
+        scored = score_session(path, None, series_file)["series"]
         critique = critiques / f"{path.stem}.md"
-        lines.append(f"## {path.stem}")
-        lines.append("")
-        lines.append(f"Headline rung: {score['headline']}")
+        if len(scored) == 1:
+            lines.append(f"## {path.stem}")
+            lines.append("")
+            lines.append(f"Headline rung: {scored[0]['headline']}")
+        else:
+            for index, item in enumerate(scored):
+                if index:
+                    lines.append("")
+                lines.append(f"## {path.stem}, series {item['series']}")
+                lines.append("")
+                lines.append(f"Headline rung: {item['headline']}")
         if critique.is_file():
             lines.append("")
             lines.append(critique.read_text(encoding="utf-8").strip())
