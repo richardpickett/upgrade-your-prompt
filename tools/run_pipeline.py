@@ -4,6 +4,7 @@
 Usage:
   python3 tools/run_pipeline.py scope --text "all"
   python3 tools/run_pipeline.py scope --text "all from the last month" --remove-analyses
+  python3 tools/run_pipeline.py list
   python3 tools/run_pipeline.py export
   python3 tools/run_pipeline.py evaluate --agent cursor --id <id>
   python3 tools/run_pipeline.py report
@@ -14,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -69,7 +71,8 @@ def home_inventory() -> list[dict]:
     return unique
 
 
-def export_one(item: dict, dest_root: Path) -> None:
+def extract_item(item: dict) -> tuple[dict, list[dict]]:
+    """Read one inventory row into the common header and turns. No analysis."""
     source = Path(item["source"])
     kind = item["kind"]
     if kind == "pi":
@@ -86,7 +89,43 @@ def export_one(item: dict, dest_root: Path) -> None:
         header, turns = extract_cursor_transcript(source)
     else:
         raise ValueError(f"unknown kind {kind}")
+    return header, turns
+
+
+def export_one(item: dict, dest_root: Path) -> None:
+    header, turns = extract_item(item)
     write_log(dest_root / "session-logs" / f"{item['agent']}--{item['session_id']}.jsonl", header, turns)
+
+
+def session_list(inventory: list[dict]) -> list[dict]:
+    """One row per session: id, time, agent, and human prompt count.
+
+    A human prompt is one human turn. The count is not a score. A session that
+    cannot be read stays listed with count TODO; it does not stop the others.
+    """
+    rows = []
+    for item in inventory:
+        try:
+            _header, turns = extract_item(item)
+            count: int | str = sum(1 for turn in turns if turn.get("role") == "human")
+        except (OSError, json.JSONDecodeError, ValueError, KeyError, sqlite3.Error):
+            count = "TODO"
+        rows.append(
+            {
+                "session_id": item["session_id"],
+                "at": item.get("at"),
+                "agent": item["agent"],
+                "human_prompts": count,
+            }
+        )
+    rows.sort(key=lambda row: row.get("at") or "", reverse=True)
+    return rows
+
+
+def cmd_list() -> int:
+    for row in session_list(home_inventory()):
+        print("\t".join([row["session_id"], row["at"] or "-", row["agent"], str(row["human_prompts"])]))
+    return 0
 
 
 def cmd_scope(text: str, remove: bool | None) -> int:
@@ -109,6 +148,7 @@ def cmd_scope(text: str, remove: bool | None) -> int:
             "session-evidence",
             "session-critiques",
             "session-observations",
+            "session-series",
             "session-signals",
             "session-style",
             "session-prereqs",
@@ -199,6 +239,7 @@ def main() -> int:
     group = scope.add_mutually_exclusive_group()
     group.add_argument("--remove-analyses", action="store_true")
     group.add_argument("--keep-analyses", action="store_true")
+    sub.add_parser("list")
     sub.add_parser("export")
     sub.add_parser("pending")
     accept = sub.add_parser("accept")
@@ -212,6 +253,8 @@ def main() -> int:
     if args.cmd == "scope":
         remove = True if args.remove_analyses else False if args.keep_analyses else None
         return cmd_scope(args.text, remove)
+    if args.cmd == "list":
+        return cmd_list()
     if args.cmd == "export":
         return cmd_export()
     if args.cmd == "pending":
