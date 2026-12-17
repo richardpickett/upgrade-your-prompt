@@ -108,7 +108,8 @@ def extract(session_id: str) -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     dest = OUT_DIR / f"copilot--{session_id}.jsonl"
     dest.write_text(json.dumps(header, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"wrote {dest.relative_to(ROOT)} turns 0")
+    shown = dest.relative_to(ROOT) if dest.is_relative_to(ROOT) else dest
+    print(f"wrote {shown} turns 0")
     return 0
 
 

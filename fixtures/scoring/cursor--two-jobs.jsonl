@@ -1,0 +1,21 @@
+{"record": "session", "session_id": "two-jobs", "agent": "cursor", "missing_fields": []}
+{"record": "turn", "session_id": "two-jobs", "turn_id": "h1", "role": "human", "text": "What should the critique's only score be?"}
+{"record": "turn", "session_id": "two-jobs", "turn_id": "m1", "role": "model", "text": "Here is what I see."}
+{"record": "turn", "session_id": "two-jobs", "turn_id": "h2", "role": "human", "text": "Which cases would you leave off that list?"}
+{"record": "turn", "session_id": "two-jobs", "turn_id": "m2", "role": "model", "text": "Here is what I see."}
+{"record": "turn", "session_id": "two-jobs", "turn_id": "h3", "role": "human", "text": "What is the best way to judge a small sample?"}
+{"record": "turn", "session_id": "two-jobs", "turn_id": "m3", "role": "model", "text": "Here is what I see."}
+{"record": "turn", "session_id": "two-jobs", "turn_id": "h4", "role": "human", "text": "What is still missing before the score is finished?"}
+{"record": "turn", "session_id": "two-jobs", "turn_id": "m4", "role": "model", "text": "Here is what I see."}
+{"record": "turn", "session_id": "two-jobs", "turn_id": "h5", "role": "human", "text": "So is the finished condition that the critique's only score is the rung?"}
+{"record": "turn", "session_id": "two-jobs", "turn_id": "m5", "role": "model", "text": "Here is what I see."}
+{"record": "turn", "session_id": "two-jobs", "turn_id": "h6", "role": "human", "text": "Now fix the login button."}
+{"record": "turn", "session_id": "two-jobs", "turn_id": "m6", "role": "model", "text": "Here is what I see."}
+{"record": "turn", "session_id": "two-jobs", "turn_id": "h7", "role": "human", "text": "Change the colour too."}
+{"record": "turn", "session_id": "two-jobs", "turn_id": "m7", "role": "model", "text": "Here is what I see."}
+{"record": "turn", "session_id": "two-jobs", "turn_id": "h8", "role": "human", "text": "Also move it left."}
+{"record": "turn", "session_id": "two-jobs", "turn_id": "m8", "role": "model", "text": "Here is what I see."}
+{"record": "turn", "session_id": "two-jobs", "turn_id": "h9", "role": "human", "text": "And make it bigger."}
+{"record": "turn", "session_id": "two-jobs", "turn_id": "m9", "role": "model", "text": "Here is what I see."}
+{"record": "turn", "session_id": "two-jobs", "turn_id": "h10", "role": "human", "text": "Done when it looks right."}
+{"record": "turn", "session_id": "two-jobs", "turn_id": "m10", "role": "model", "text": "Here is what I see."}
