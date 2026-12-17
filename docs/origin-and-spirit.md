@@ -1,5 +1,13 @@
 # Origin and Spirit
 
+The three principles of PROF workflow (ADR 0017):
+
+1. Work only with what arises.
+2. Respect the other in their craft.
+3. Do your work and let it go.
+
+Everything below is one of these, seen from a different side.
+
 “I don’t tell it how to do it, I keep informing it until it has a good approach.”
 [scene still needed]
 

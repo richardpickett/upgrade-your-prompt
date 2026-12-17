@@ -17,5 +17,7 @@
 | [0013](0013-style-from-signal-counts.md) | Accepted | Style from discriminating signal counts |
 | [0014](0014-style-prerequisites.md) | Accepted | Per-style prerequisites in this repo |
 | [0015](0015-style-recommendations.md) | Accepted | Recommendations from style plus prerequisites |
+| [0016](0016-public-names-for-the-three-systems.md) | Accepted | Public names for the three systems |
+| [0017](0017-prof-workflow-principles.md) | Accepted | The three principles of PROF workflow |
 
 Accepted revisions before the current file: `history/`.
