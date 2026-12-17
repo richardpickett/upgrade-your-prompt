@@ -42,4 +42,4 @@ Session format is ADR 0007 JSONL. Excerpts must occur in the extract. Uncertain 
 
 ## ADRs
 
-Operating ADRs 0001, 0002, and 0005–0015 are Accepted and applied. 0003 and 0004 stay Superseded by 0009. The session log filename is `session-logs/<agent>--<session_id>.jsonl`. Fitness scoring is the `analyze-sessions` procedure plus `tools/rung.py`. Remaining automation and prove fixtures stay in `docs/SCORING-TODO.md`; that list is not a missing ADR. `rules/adopted.json` exists with an empty `adoptions` list; Accepted ADRs are the policy SSOT.
+Operating ADRs 0001, 0002, and 0005–0015 are Accepted and applied. 0003 and 0004 stay Superseded by 0009. The session log filename is `session-logs/<agent>--<session_id>.jsonl`. Fitness scoring is the `analyze-sessions` procedure (judgment and evidence) plus `tools/score.py` (per-prompt rung rates, Wilson strength, series, critique) on top of `tools/rung.py`. Prove fixtures are `tools/test_scoring.py` and `fixtures/scoring/`. `rules/adopted.json` exists with an empty `adoptions` list; Accepted ADRs are the policy SSOT.

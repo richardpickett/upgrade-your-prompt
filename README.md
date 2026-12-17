@@ -32,6 +32,20 @@ With no file, `uyp` evaluates the newest JSONL in `session-logs/` or `fixtures/s
 
 It does not print a rewritten prompt. Load the `uyp` skill and point an agent at the session file for concrete rewrites. Nothing applies those rewrites.
 
+## Session fitness (the rung)
+
+The full pipeline scores a person's prompting across their own coding-agent sessions (ADR 0008, ADR 0009).
+
+```bash
+python3 tools/run_pipeline.py list                          # id, time, agent, human prompt count
+python3 tools/run_pipeline.py scope --text "all"
+python3 tools/run_pipeline.py export
+python3 tools/score.py --agent <agent> --id <id>            # after the analyze-sessions skill writes the evidence
+python3 tools/run_pipeline.py report
+```
+
+The analyze-sessions skill writes the evidence. `tools/score.py` turns it into per-rung n, k, rate, and strength, the headline rung, and `session-critiques/<agent>--<id>.md`.
+
 ## Agent workflow (hub)
 
 Not required for `uyp`.
@@ -44,7 +58,7 @@ Not required for `uyp`.
 Product style path:
 
 ```bash
-python3 -m unittest tools.test_pipeline tools.test_signals
+python3 -m unittest tools.test_pipeline tools.test_signals tools.test_scoring
 ```
 
 `./nlc verify` and `./nlc verify-deep` need a vendored compiler hub (`.nlc/hub`, gitignored). They are not the `uyp` gate. Verify PASS ≠ shipped. Human `Released-by:` on `CONFIRM.md` when required.

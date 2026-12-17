@@ -15,4 +15,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Unit tests
-        run: python3 -m unittest tools.test_pipeline tools.test_signals
+        run: python3 -m unittest tools.test_pipeline tools.test_signals tools.test_scoring

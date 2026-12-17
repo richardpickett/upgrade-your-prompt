@@ -30,10 +30,10 @@ Fail any blocking row: leave the status at `exported`. Do not mark `analyzed`.
 1. Read the extract and the factor index. Read `docs/fitness/<id>.md` for a factor you are about to apply.
 2. Identify the outcome. A series that ends in "record the conclusions" has the goal of the recorded conclusions, not an unvetted paste.
 3. A prompt, a series, or the whole session may carry a factor when the evidence is definitive. A series is prompts coordinating on one piece of work. One prompt is a series of one.
-4. Write `session-evidence/<agent>--<id>.jsonl`. Each line is `indicator_id`, `rung`, `result` (`good` or `bad`), `turn_id`, `quote`. `good` is a practice row. `bad` is a failure row.
-5. Write `session-observations/<agent>--<id>.jsonl` for prompt shapes, goal types, and techniques that match no factor. These do not move the rung.
-6. Write `session-critiques/<agent>--<id>.md`. Summary first, then the named outcome, then quotes. The audience is the author.
-7. Run `python3 tools/run_pipeline.py accept --agent <agent> --id <id>`.
+4. Write `session-evidence/<agent>--<id>.jsonl`. Each line is `indicator_id`, `rung`, `result` (`good` or `bad`), `turn_id`, `quote`. `good` is a practice row. `bad` is a failure row. `turn_id` is the human prompt the case belongs to; a prompt passes a rung only when every case on that rung in it is good.
+5. One id that changes jobs is not one series. A new series starts at a new finished condition that does not continue the previous one. When that happens, add `"series"` to every evidence line and write `session-series/<agent>--<id>.jsonl`, one line per series: `series`, `start_turn_id`, `outcome`, `finished` (true or false). With one job, omit both; the session is series 1. Name the outcome there when you can; otherwise the critique says the work is not finished.
+6. Write `session-observations/<agent>--<id>.jsonl` for prompt shapes, goal types, and techniques that match no factor. These do not move the rung.
+7. Run `python3 tools/run_pipeline.py accept --agent <agent> --id <id>`, then `python3 tools/score.py --agent <agent> --id <id>`. That writes `session-critiques/<agent>--<id>.md`: summary and rung on top, per-rung n, k, rate, and strength, then the quotes and the fitness note for each failure. The audience is the author. Add to it only plain advice; do not add a score.
 8. Run `python3 tools/evaluate_prompts.py --root . run --extract session-logs/<agent>--<id>.jsonl --write`. Quote failures on the signal file are a style-path miss; they do not un-mark `analyzed`.
 9. Do not reanalyze a row that is already `analyzed` on this engine unless the operator asked.
 
