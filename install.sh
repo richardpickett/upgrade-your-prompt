@@ -1,11 +1,17 @@
 #!/usr/bin/env bash
-# Install Upgrade Your Prompt: clone/update the repo, install `uyp`, copy the skill.
+# Install Upgrade Your Prompt: clone/update the repo, install `uyp`, copy skills.
 set -euo pipefail
 
 REPO_URL="${UYP_REPO:-https://github.com/richardpickett/upgrade-your-prompt.git}"
 BRANCH="${UYP_BRANCH:-main}"
+REF="${UYP_REF:-}"
 DEST="${UYP_HOME:-$HOME/.upgrade-your-prompt}"
 SKILL_SRC=""
+
+usage() {
+  printf '%s\n' "Usage: install.sh [--ref <tag-or-sha>] [--branch <name>]"
+  printf '%s\n' "  Env: UYP_REF, UYP_BRANCH, UYP_HOME, UYP_REPO"
+}
 
 say() {
   printf '%s\n' "$*"
@@ -15,6 +21,28 @@ die() {
   printf 'uyp-install: %s\n' "$*" >&2
   exit 1
 }
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --ref)
+      REF="${2:-}"
+      [[ -n "$REF" ]] || die "--ref requires a value"
+      shift 2
+      ;;
+    --branch)
+      BRANCH="${2:-}"
+      [[ -n "$BRANCH" ]] || die "--branch requires a value"
+      shift 2
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      die "unknown argument: $1 (try --help)"
+      ;;
+  esac
+done
 
 here_from_script() {
   local source="${BASH_SOURCE[0]:-}"
@@ -30,23 +58,46 @@ here_from_script() {
   return 1
 }
 
+checkout_target() {
+  local label="$1"
+  git -C "$DEST" fetch origin "$label" 2>/dev/null || git -C "$DEST" fetch --tags origin 2>/dev/null || true
+  git -C "$DEST" checkout "$label"
+}
+
 ensure_repo() {
   local local_root=""
   if local_root="$(here_from_script)"; then
     DEST="$local_root"
     say "Using existing checkout: $DEST"
-    git -C "$DEST" checkout "$BRANCH" >/dev/null 2>&1 || true
+    if [[ -n "$REF" ]]; then
+      say "Checking out ref: $REF"
+      checkout_target "$REF"
+    else
+      git -C "$DEST" checkout "$BRANCH" >/dev/null 2>&1 || true
+      git -C "$DEST" pull --ff-only origin "$BRANCH" 2>/dev/null || true
+    fi
     return 0
   fi
   if [[ -d "$DEST/.git" ]]; then
-    say "Updating $DEST to $BRANCH"
-    git -C "$DEST" fetch origin "$BRANCH"
-    git -C "$DEST" checkout "$BRANCH"
-    git -C "$DEST" pull --ff-only origin "$BRANCH"
+    if [[ -n "$REF" ]]; then
+      say "Updating $DEST to ref $REF"
+      checkout_target "$REF"
+    else
+      say "Updating $DEST to $BRANCH"
+      git -C "$DEST" fetch origin "$BRANCH"
+      git -C "$DEST" checkout "$BRANCH"
+      git -C "$DEST" pull --ff-only origin "$BRANCH"
+    fi
     return 0
   fi
-  say "Cloning $REPO_URL ($BRANCH) into $DEST"
-  git clone --branch "$BRANCH" --single-branch "$REPO_URL" "$DEST"
+  say "Cloning $REPO_URL into $DEST"
+  git clone "$REPO_URL" "$DEST"
+  if [[ -n "$REF" ]]; then
+    say "Checking out ref: $REF"
+    checkout_target "$REF"
+  else
+    git -C "$DEST" checkout "$BRANCH"
+  fi
 }
 
 install_wrapper() {
@@ -95,6 +146,11 @@ copy_skills
 
 say ""
 say "Upgrade Your Prompt is ready."
+if [[ -n "$REF" ]]; then
+  say "  ref:     $REF"
+else
+  say "  branch:  $BRANCH"
+fi
 say "  command: $WRAPPER"
 if [[ "$BINDIR" == "$HOME/bin" ]]; then
   say "  PATH:    add $BINDIR to PATH if 'uyp' is not found"

@@ -44,6 +44,8 @@ Fail any blocking row: stop. Do not invent turns.
    The JSON record is `python3 tools/evaluate_prompts.py --root . run --extract path/to/session.jsonl` (`audit` and `gcar` included). Prerequisite checks use this product checkout (`prereq_root`), not the session's originating project.
 3. Read Style (public name from the engine), Prerequisites, Unhelpful, Absent, and First recommendation. Unhelpful is a present leaking or uncertain move. Absent is a recommended signal that did not fire. Do not call a missing signal Unhelpful.
 4. Coach inside the workflow the member chose in `uyp.json` (ADR 0018). Do not tell them to switch workflows. Other workflows may be mentioned only as neutral information (`docs/systems/`).
+   - **Spec-driven workflow** provisional checklist (2026-12-25): (1) outcome and scope boundary, (2) fail-able check or concrete example, (3) real files/interfaces/constraints, (4) durable rules in spec or repo not chat memory.
+   - **Private, episodic workflow** provisional checklist (2026-12-25): (1) goal and session success signal, (2) minimal context without over-spec unless exact code is wanted, (3) concrete artifact or quick check at end of turn, (4) stay lightweight.
 5. Mark a human turn unhelpful when:
    - It is an uncertain leaking probe (question plus solution-shape).
    - **PROF workflow** and the turn supplies a solution-shape or asks only for private agent memory.

@@ -29,7 +29,7 @@ uyp --prompt "your prompt"
 uyp path/to/session.jsonl
 ```
 
-`uyp.json` at the member repo root stores `workflow` (`spec-driven` | `private-episodic` | `prof`), ADR 0016 `public_name`, `decided_at`, `rationale`, and optional `answers`. `./bin/uyp init` or `evaluate_prompts.py init` writes it. Plain-text input builds a temporary ADR 0007 JSONL extract. Prereq checks use the product install (`--prereq-root`); coaching workflow reads `uyp.json` from the member repo (`--member-root`, default cwd).
+`uyp.json` at the member repo root stores `workflow` (`spec-driven` | `private-episodic` | `prof`), ADR 0016 `public_name`, `decided_at`, `rationale`, and optional `answers`. `./bin/uyp init` or `evaluate_prompts.py init` writes it. Plain-text input builds a temporary ADR 0007 JSONL extract. Prereq checks use the product install (`--prereq-root`); coaching workflow reads `uyp.json` from the member repo (`--member-root`, default cwd). Provisional quality checklists (A5, 2026-12-25) for Spec-driven and Private, episodic live in `tools/workflow_checklists.py` and surface in `format_audit()` / `uyp` CLI output.
 
 `install.sh` clones or updates branch `main`, installs `uyp` to `/usr/local/bin` or `~/bin`, and copies `.agents/skills/uyp/SKILL.md` to `~/.cursor/skills/uyp` and `~/.agents/skills/uyp`.
 

@@ -29,3 +29,14 @@ You set the goal and a success signal. The agent reflects, refines, and stores e
 - Ask the agent to store the lesson in its memory and to self-check against your success criteria.
 - Keep the goal stable; change success signals when you refine what "done" means.
 - When a conclusion should survive the session, copy it to your durable notes; do not assume the next chat will see it.
+
+## Provisional quality checklist (approved 2026-12-25)
+
+Use this before you send a prompt when this repo chose **Private, episodic workflow** in `uyp.json`:
+
+1. State the goal and what "good enough for this session" looks like (success signal).
+2. Give the minimal context and constraints for this turn without over-specifying the implementation unless you want exact code.
+3. Ask for a concrete artifact or quick check at the end of the turn instead of assuming it worked.
+4. Stay lightweight - do not add heavy repo process unless the project is outgrowing episodic work.
+
+`uyp` and `evaluate_prompts.py` cite these items in coaching output when your workflow is private-episodic.

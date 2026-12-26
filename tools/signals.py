@@ -12,6 +12,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+from workflow_checklists import annotate_recommendations, format_checklist_section
+
 ENGINE = "2026-12-08-signals-v1"
 SIGNAL_IDS = tuple(range(1, 24))
 DISCRIMINATING = tuple(range(1, 9))
@@ -1003,6 +1005,15 @@ def format_audit(report: dict[str, Any]) -> str:
             lines.append(f"  - Signal {row.get('signal_id')} ({row.get('name')}): {row.get('action')}")
     else:
         lines.append("  none")
+    workflow_key = coaching.get("workflow_key")
+    if workflow_key:
+        lines.extend(
+            format_checklist_section(
+                str(workflow_key),
+                coach_label,
+                report.get("counts") or {},
+            )
+        )
     lines.append("First recommendation:")
     first = audit.get("first_recommendation")
     if first:
@@ -1041,7 +1052,11 @@ def evaluate(
         coaching_block["workflow_key"] = meta["workflow_key"]
     all_prereqs = prerequisite_checks(repo)
     prereqs = check_prerequisites(coach_primary, repo)
-    recs = recommend(coach_report, prereqs, counted["summary"]["counts"], all_prereqs)
+    raw_counts = counted["summary"]["counts"]
+    recs = recommend(coach_report, prereqs, raw_counts, all_prereqs)
+    workflow_key = meta.get("workflow_key")
+    if workflow_key:
+        recs = annotate_recommendations(recs, str(workflow_key), raw_counts)
     report: dict[str, Any] = {
         "engine": ENGINE,
         "extract": str(extract),
