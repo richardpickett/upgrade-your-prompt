@@ -94,7 +94,7 @@ Not required for `uyp`.
 python3 -m unittest tools.test_pipeline tools.test_signals tools.test_scoring tools.test_uyp_member
 ```
 
-`./nlc verify` needs a vendored compiler hub (`.nlc/hub`, gitignored). Human `Released-by:` on `CONFIRM.md` when required.
+`./nlc verify` needs a vendored compiler hub (`.nlc/hub`, gitignored). Not a uyp product release gate.
 
 ## Start here for agents
 

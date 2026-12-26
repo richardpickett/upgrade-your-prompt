@@ -2,6 +2,8 @@
 
 Product release **v0.1.0** for Upgrade Your Prompt. This is not hub `./release`.
 
+Legacy NLC hub sign-off ceremony dropped per Richard Pickett's decision on 2026-12-26.
+
 ## v0.1.0 ships
 
 - "This project needs" interview (#9)
@@ -11,7 +13,7 @@ Product release **v0.1.0** for Upgrade Your Prompt. This is not hub `./release`.
 - Pasted / plain-text prompt input (not only stored session JSONL)
 - ADR 0016 public names in all member-facing CLI and docs
 - Clean member README and root `index.md`
-- End-to-end proof on one sample repo per system before human sign-off in `CONFIRM.md`
+- End-to-end proof on one sample repo per system before release
 
 ## Build (style + uyp path)
 
@@ -30,14 +32,14 @@ Product release **v0.1.0** for Upgrade Your Prompt. This is not hub `./release`.
 - [x] Unit tests: `python3 -m unittest tools.test_pipeline tools.test_signals tools.test_scoring tools.test_uyp_member`
 - [x] CLI: public names, zero em-dashes, no PROF switch on Spec-driven fixtures
 - [x] Automated E2E: three sample-repo flows in `tools/test_uyp_member.py` (`WorkflowE2eProveTest`)
-- [x] One sample repo exercised end-to-end per workflow (before `CONFIRM.md` sign-off)
+- [x] One sample repo exercised end-to-end per workflow
 
 ## Ship
 
-- [ ] Tag `v0.1.0` after Richard sign-off in `CONFIRM.md`
-- [ ] Changelog section for v0.1.0 matches shipped scope
-- [ ] Do not use hub `./release` as this product's gate
-- [ ] Legacy gate dropped: three specific real-session critiques (`01a1e27f`, `d1c1c8f8`, `2b5fa585`) are not required for v0.1.0
+- [ ] Tag `v0.1.0` after merge (annotated tag; not part of this PR)
+- [x] Changelog section for v0.1.0 matches shipped scope
+- [x] Do not use hub `./release` as this product's gate
+- [x] Legacy gate dropped: three specific real-session critiques (`01a1e27f`, `d1c1c8f8`, `2b5fa585`) are not required for v0.1.0
 
 ## Still parallel (not blocking v0.1.0 tag)
 
