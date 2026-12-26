@@ -22,12 +22,15 @@ Product release **v0.1.0** for Upgrade Your Prompt. This is not hub `./release`.
 - [x] Plain-text / pasted prompt evaluate entry (#7)
 - [x] Interview skill gate for "This project needs" (#9)
 - [x] Steel-man pages: `docs/systems/*.md`
+- [x] Provisional quality checklists wired for Spec-driven and Private, episodic (`tools/workflow_checklists.py`, CLI, skills, system pages)
+- [x] Member README, root `index.md`, tag-pinned `install.sh` (`UYP_REF` / `--ref`)
 
 ## Prove
 
-- [x] Unit tests: `python3 -m unittest tools.test_pipeline tools.test_signals tools.test_scoring`
+- [x] Unit tests: `python3 -m unittest tools.test_pipeline tools.test_signals tools.test_scoring tools.test_uyp_member`
 - [x] CLI: public names, zero em-dashes, no PROF switch on Spec-driven fixtures
-- [ ] One sample repo exercised end-to-end per workflow (before `CONFIRM.md` sign-off)
+- [x] Automated E2E: three sample-repo flows in `tools/test_uyp_member.py` (`WorkflowE2eProveTest`)
+- [x] One sample repo exercised end-to-end per workflow (before `CONFIRM.md` sign-off)
 
 ## Ship
 

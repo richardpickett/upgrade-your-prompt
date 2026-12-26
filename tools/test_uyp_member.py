@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -173,9 +174,89 @@ class EmDashGuardTest(unittest.TestCase):
             ROOT / "tools" / "uyp_config.py",
             ROOT / "tools" / "uyp_cli.py",
             ROOT / "tools" / "evaluate_prompts.py",
+            ROOT / "tools" / "workflow_checklists.py",
+            ROOT / "tools" / "signals.py",
         ]
         for path in paths:
             self.assertNotIn("\u2014", path.read_text(encoding="utf-8"), msg=str(path))
+
+
+class WorkflowE2eProveTest(unittest.TestCase):
+    """End-to-end: init uyp.json then evaluate a sample prompt per workflow."""
+
+    SAMPLES: dict[str, str] = {
+        "spec-driven": "Fix the login bug in the app.",
+        "private-episodic": "Spike two caching options for this API; good enough when I have a short comparison.",
+        "prof": "What is still missing before a viable approach exists?",
+    }
+
+    PUBLIC_NAMES: dict[str, str] = {
+        "spec-driven": "Spec-driven workflow",
+        "private-episodic": "Private, episodic workflow",
+        "prof": "PROF workflow",
+    }
+
+    def _assert_no_prof_switch(self, stdout: str) -> None:
+        lowered = stdout.lower()
+        self.assertNotIn("switch to prof", lowered)
+        self.assertNotIn("switch to collaborative", lowered)
+        self.assertNotIn("\u2014", stdout)
+
+    def test_three_workflow_sample_repos(self) -> None:
+        for workflow, prompt in self.SAMPLES.items():
+            with self.subTest(workflow=workflow):
+                with tempfile.TemporaryDirectory() as raw:
+                    tmp = Path(raw)
+                    init = subprocess.run(
+                        [
+                            sys.executable,
+                            str(EVAL),
+                            "--root",
+                            str(ROOT),
+                            "init",
+                            "--root",
+                            str(tmp),
+                            "--contributors",
+                            "solo",
+                            "--spec-up-front",
+                            "yes",
+                            "--persist-lessons",
+                            "session",
+                            "--quality",
+                            "explore",
+                            "--workflow",
+                            workflow,
+                            "--decided-at",
+                            "2026-12-25",
+                            "--yes",
+                        ],
+                        check=False,
+                        capture_output=True,
+                        text=True,
+                    )
+                    self.assertEqual(init.returncode, 0, init.stderr + init.stdout)
+                    self.assertTrue((tmp / "uyp.json").is_file())
+                    result = subprocess.run(
+                        [
+                            str(UYP),
+                            "--prompt",
+                            prompt,
+                        ],
+                        check=False,
+                        capture_output=True,
+                        text=True,
+                        cwd=str(tmp),
+                        env={**os.environ, "UYP_ROOT": str(ROOT)},
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+                    name = self.PUBLIC_NAMES[workflow]
+                    self.assertIn(f"Chosen workflow: {name} (from uyp.json)", result.stdout)
+                    self._assert_no_prof_switch(result.stdout)
+                    if workflow in ("spec-driven", "private-episodic"):
+                        self.assertIn("Provisional quality checklist", result.stdout)
+                        self.assertIn("Coaching cues for this prompt", result.stdout)
+                    else:
+                        self.assertNotIn("Provisional quality checklist", result.stdout)
 
 
 if __name__ == "__main__":

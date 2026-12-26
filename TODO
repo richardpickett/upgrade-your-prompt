@@ -39,3 +39,6 @@
 ✔ Req4 interview - uyp-interview skill and `./bin/uyp init` / evaluate_prompts init (interactive + flags). @done(26-12-26 03:47)
 ✔ Req5 uyp.json - schema, coaching wire-up, no silent fixture fallback. @done(26-12-26 03:47)
 ✔ Req7 plain text - `--prompt`, stdin, .txt/.md paths; tests and CLI verify. @done(26-12-26 03:47)
+✔ Req6 provisional quality checklists - wire Spec-driven and Private episodic into CLI, skills, docs. @done(26-12-26 06:15)
+✔ Req8 member README, index.md, tag-pinned install.sh. @done(26-12-26 06:15)
+✔ Req9 pre-sign-off E2E - three-workflow tests and RELEASE-TODO Prove checkboxes. @done(26-12-26 06:15)
