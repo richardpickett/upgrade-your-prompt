@@ -1,0 +1,34 @@
+{
+  "artifact_id": "build-extract-and-score",
+  "producer_role": "bbp-proposer",
+  "adversarial_auditor_role": "bbp-reviewer",
+  "ssot_leaf_ids": ["extract-sessions", "score-sessions"],
+  "quality_snapshot": {
+    "opportunities": 4,
+    "ops": 4,
+    "defects": 0,
+    "quality": 1.0
+  },
+  "outcomes": [
+    {
+      "id": "rubric-not-in-plan",
+      "classification": "op",
+      "evidence": "docs/plans/build-extract-and-score.md out of scope lists the twelve-section candidate as not adopted"
+    },
+    {
+      "id": "scorer-does-not-discover",
+      "classification": "op",
+      "evidence": "product statement 4 reads only session-logs"
+    },
+    {
+      "id": "two-artifacts-staged",
+      "classification": "op",
+      "evidence": "step 2 starts only after step 1 file is on disk"
+    },
+    {
+      "id": "jsonl-shape-unchanged",
+      "classification": "op",
+      "evidence": "plan binds ADR 0007 and does not invent a second container"
+    }
+  ]
+}

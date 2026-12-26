@@ -1,0 +1,13 @@
+{
+  "bar": 0.8,
+  "sessions": [
+    {
+      "path": "fixtures/style-sessions/heldout-collab.jsonl",
+      "style": "collaborative"
+    },
+    {
+      "path": "fixtures/style-sessions/heldout-hfl.jsonl",
+      "style": "human-front-loaded"
+    }
+  ]
+}

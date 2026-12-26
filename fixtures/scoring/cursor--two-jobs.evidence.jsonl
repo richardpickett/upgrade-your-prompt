@@ -1,0 +1,10 @@
+{"indicator_id": "P01", "rung": 1, "result": "good", "turn_id": "h1", "quote": "What should the critique's only score be?", "series": "1"}
+{"indicator_id": "P01", "rung": 1, "result": "good", "turn_id": "h2", "quote": "Which cases would you leave off that list?", "series": "1"}
+{"indicator_id": "P01", "rung": 1, "result": "good", "turn_id": "h3", "quote": "What is the best way to judge a small sample?", "series": "1"}
+{"indicator_id": "P01", "rung": 1, "result": "good", "turn_id": "h4", "quote": "What is still missing before the score is finished?", "series": "1"}
+{"indicator_id": "P01", "rung": 1, "result": "good", "turn_id": "h5", "quote": "So is the finished condition that the critique's only score is the rung?", "series": "1"}
+{"indicator_id": "F01", "rung": 1, "result": "bad", "turn_id": "h6", "quote": "Now fix the login button.", "series": "2"}
+{"indicator_id": "F01", "rung": 1, "result": "bad", "turn_id": "h7", "quote": "Change the colour too.", "series": "2"}
+{"indicator_id": "F01", "rung": 1, "result": "bad", "turn_id": "h8", "quote": "Also move it left.", "series": "2"}
+{"indicator_id": "F01", "rung": 1, "result": "bad", "turn_id": "h9", "quote": "And make it bigger.", "series": "2"}
+{"indicator_id": "P01", "rung": 1, "result": "good", "turn_id": "h10", "quote": "Done when it looks right.", "series": "2"}

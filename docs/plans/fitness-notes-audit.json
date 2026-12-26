@@ -1,0 +1,14 @@
+{
+  "artifact_id": "fitness-notes",
+  "producer_role": "bbp-proposer",
+  "adversarial_auditor_role": "bbp-reviewer",
+  "ssot_leaf_ids": [
+    "fitness-indicators"
+  ],
+  "quality_snapshot": {
+    "opportunities": 1,
+    "ops": 1,
+    "defects": 0,
+    "quality": 1.0
+  }
+}

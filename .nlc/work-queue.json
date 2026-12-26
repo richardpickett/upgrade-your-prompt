@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "id": "requirements-new-app",
+      "stage": "requirements",
+      "label": "New requirements \u2014 what you're building",
+      "next": "/interview in your agent",
+      "priority": 5
+    },
+    {
+      "id": "hub-upgrade",
+      "stage": "maintain",
+      "label": "Compiler update available (0.3.3 \u2192 0.8.0)",
+      "next": "./nlc upgrade",
+      "priority": 40
+    },
+    {
+      "id": "ship-unsigned",
+      "stage": "maintain",
+      "label": "Release sign-off not recorded",
+      "next": "./nlc ship-check when CONFIRM.md is signed",
+      "priority": 50
+    }
+  ]
+}

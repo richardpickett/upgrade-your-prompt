@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "command": ["python3", "-m", "unittest", "tools.test_pipeline", "tools.test_signals"],
+  "cwd": "."
+}
