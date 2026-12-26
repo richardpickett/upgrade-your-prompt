@@ -16,6 +16,7 @@ from patterns_report import build  # noqa: E402
 from signals import (  # noqa: E402
     AGREEMENT_BAR,
     ENGINE,
+    PUBLIC_STYLE_NAMES,
     SIGNAL_IDS,
     STYLE_COLLAB,
     STYLE_HFL,
@@ -28,6 +29,7 @@ from signals import (  # noqa: E402
     evaluate,
     format_audit,
     load_signal_counts,
+    public_style_name,
     signal_lines,
     write_evaluation,
 )
@@ -202,24 +204,31 @@ class PrerequisiteTest(unittest.TestCase):
 
 
 class RecommendTest(unittest.TestCase):
-    def test_unmet_prereq_outranks_switch(self) -> None:
+    def test_spec_driven_fixture_has_no_switch_to_prof(self) -> None:
+        """ADR 0018: do not direct Spec-driven users toward PROF workflow."""
         counted = count_signals(FIXTURES / "hfl-imperative.jsonl")
         self.assertEqual(counted["summary"]["counts"]["1"], 1)
         hfl = evaluate(FIXTURES / "hfl-imperative.jsonl", ROOT)
         self.assertTrue(hfl["prerequisites"]["met"])
-        self.assertIn("switch", [item["kind"] for item in hfl["recommendations"]])
+        kinds = [item["kind"] for item in hfl["recommendations"]]
+        self.assertNotIn("switch", kinds)
+        self.assertFalse(
+            any(item.get("to_style") == STYLE_COLLAB for item in hfl["recommendations"])
+        )
         collab = evaluate(FIXTURES / "collab-probes.jsonl", ROOT)
         self.assertTrue(collab["prerequisites"]["met"])
         self.assertNotIn("supply-prereq", [item["kind"] for item in collab["recommendations"]])
         self.assertTrue(any(item["kind"] == "improve" for item in collab["recommendations"]))
 
-    def test_empty_checkout_does_not_switch_to_unready_collab(self) -> None:
+    def test_empty_checkout_has_no_style_switch_actions(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             report = evaluate(FIXTURES / "hfl-imperative.jsonl", repo)
-            self.assertFalse(check_prerequisites(STYLE_COLLAB, repo)["met"])
             switches = [item for item in report["recommendations"] if item["kind"] == "switch"]
-            self.assertFalse(any(item.get("to_style") == STYLE_COLLAB for item in switches))
+            self.assertEqual(switches, [])
+            self.assertFalse(
+                any(item.get("to_style") == STYLE_COLLAB for item in report["recommendations"])
+            )
             self.assertTrue(any(item["kind"] == "supply-prereq" for item in report["recommendations"]))
             self.assertEqual(report["prereq_root"], str(repo))
 
@@ -260,10 +269,36 @@ class AuditViewTest(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Style:", result.stdout)
-        self.assertIn("collaborative", result.stdout)
+        self.assertIn(PUBLIC_STYLE_NAMES[STYLE_COLLAB], result.stdout)
+        self.assertNotIn("collaborative", result.stdout)
         self.assertIn("First recommendation:", result.stdout)
         self.assertIn("Absent", result.stdout)
         self.assertNotIn("none detected in the discriminating moves", result.stdout)
+        self.assertNotIn("\u2014", result.stdout)
+
+
+class MemberFacingCliTest(unittest.TestCase):
+    """ADR 0016 public names and zero em-dashes in CLI output."""
+
+    def test_public_style_name_maps_all_styles(self) -> None:
+        self.assertEqual(public_style_name(STYLE_HFL), "Spec-driven workflow")
+        self.assertEqual(public_style_name(STYLE_COLLAB), "PROF workflow")
+
+    def test_hfl_cli_uses_public_name_and_no_prof_switch(self) -> None:
+        result = subprocess.run(
+            [str(ROOT / "bin" / "uyp"), str(FIXTURES / "hfl-imperative.jsonl")],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Spec-driven workflow", result.stdout)
+        self.assertNotIn("human-front-loaded", result.stdout)
+        self.assertNotIn("\u2014", result.stdout)
+        lowered = result.stdout.lower()
+        self.assertNotIn("switch to collaborative", lowered)
+        self.assertNotIn("switch to prof", lowered)
+        self.assertNotIn("prof workflow", lowered)
 
 
 class EndToEndTest(unittest.TestCase):
@@ -293,7 +328,7 @@ class EndToEndTest(unittest.TestCase):
                 self.assertIn(hit["quote"], source)
             self.assertTrue(report["prerequisites"]["checks"])
             self.assertTrue(report["recommendations"])
-            self.assertIn(report["recommendations"][0]["kind"], {"supply-prereq", "improve", "switch"})
+            self.assertIn(report["recommendations"][0]["kind"], {"supply-prereq", "improve"})
 
     def test_write_sidecars_and_validate(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -319,7 +354,7 @@ class EndToEndTest(unittest.TestCase):
                 encoding="utf-8",
             )
             text = build(root)
-            self.assertIn("Primary style: collaborative", text)
+            self.assertIn("Primary style: PROF workflow", text)
             self.assertFalse((root / "session-logs").exists())
 
 

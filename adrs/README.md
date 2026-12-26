@@ -19,5 +19,6 @@
 | [0015](0015-style-recommendations.md) | Accepted | Recommendations from style plus prerequisites |
 | [0016](0016-public-names-for-the-three-systems.md) | Accepted | Public names for the three systems |
 | [0017](0017-prof-workflow-principles.md) | Accepted | The three principles of PROF workflow |
+| [0018](0018-coach-in-chosen-system.md) | Accepted | Coach inside the member's chosen system |
 
 Accepted revisions before the current file: `history/`.
