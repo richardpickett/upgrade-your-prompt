@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from score import score_session
+from signals import public_style_name
 
 
 def build(root: Path) -> str:
@@ -49,8 +50,9 @@ def build(root: Path) -> str:
         if style_path.is_file():
             style = json.loads(style_path.read_text(encoding="utf-8").splitlines()[0])
             lines.append("")
+            primary = style.get("primary") or "undetermined"
             lines.append(
-                f"Primary style: {style.get('primary')} "
+                f"Primary style: {public_style_name(str(primary))} "
                 f"(confidence {style.get('confidence')})"
             )
         rec_path = root / "session-recommendations" / f"{path.stem}.jsonl"

@@ -1,6 +1,8 @@
 # Upgrade Your Prompt
 
-Evaluate a coding-agent session: count 23 prompting signals, classify style, check this checkout’s prerequisites, and recommend the next improvement. Advice only. Style counts do not move the fitness rung.
+Evaluate a coding-agent session: count 23 prompting signals, classify workflow, check this checkout's prerequisites, and recommend the next improvement inside that workflow. Advice only. Style counts do not move the fitness rung.
+
+Member-facing workflow names (ADR 0016): **Spec-driven workflow**, **Private, episodic workflow**, and **PROF workflow**. Steel-man descriptions: [docs/systems/](docs/systems/).
 
 Needs `git` and `python3`.
 
@@ -24,11 +26,11 @@ With no file, `uyp` evaluates the newest JSONL in `session-logs/` or `fixtures/s
 
 `uyp` runs `python3 tools/evaluate_prompts.py --root <repo> summarize --extract <file>` and prints:
 
-- Style and confidence
+- Workflow (public name) and confidence
 - Prerequisites for that style, checked on this product checkout (`prereq_root`), not the session’s originating project
 - Unhelpful: present leaking or uncertain moves already in the extract
 - Absent: recommended moves that did not fire (missing signals)
-- First recommendation (`supply-prereq`, `improve`, or `switch`)
+- First recommendation (`supply-prereq` or `improve`; ADR 0018 does not direct style switches)
 
 It does not print a rewritten prompt. Load the `uyp` skill and point an agent at the session file for concrete rewrites. Nothing applies those rewrites.
 
@@ -50,8 +52,8 @@ The analyze-sessions skill writes the evidence. `tools/score.py` turns it into p
 
 Not required for `uyp`.
 
-1. `/interview` — goals, requirements, knowledge domains
-2. `/planit` — bind, generate, gate, verify (`./nlc verify`)
+1. `/interview` - goals, requirements, knowledge domains
+2. `/planit` - bind, generate, gate, verify (`./nlc verify`)
 
 ## Verify
 

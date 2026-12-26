@@ -1,29 +1,42 @@
 # Release todo
 
-This is the product release for session fitness. It is not `./release` for the compiler hub.
+Product release **v0.1.0** for Upgrade Your Prompt. This is not hub `./release`.
 
-## Build
+## v0.1.0 ships
 
-- [ ] Evidence pass writes `session-evidence/<agent>--<session-id>.jsonl`. One line per observed case: indicator id, rung, good or bad, turn id, quote.
-- [x] A human prompt passes a rung only when every case on that rung in that prompt is good.
-- [x] Per rung, report n, k, pass rate k/n, and Wilson 95% lower bound (strength).
-- [x] Headline rung is the highest rung with pass rate at least 80% and strength at least 50%, and every lower occupied rung clearing both. Occupied rungs must be a contiguous block from rung 1.
-- [x] A rung that misses either line is shown and is not the headline. The critique asks for a longer session.
-- [x] Critique `session-critiques/<agent>--<session-id>.md` reads the evidence file. Summary and rung on top. Advice only.
-- [x] Session list prints id, time, agent, and human prompt count. The count is not a score.
-- [x] Score skill matches ADR 0008 (`analyze-sessions`). It does not emit area scores or a composite.
+- "This project needs" interview (#9)
+- `uyp.json` member config (#10)
+- Three steel-man system pages (#11) in `docs/systems/`
+- Prompt analysis and coaching against the **chosen** system for all three workflows (#7, #12, #13)
+- Pasted / plain-text prompt input (not only stored session JSONL)
+- ADR 0016 public names in all member-facing CLI and docs
+- Clean member README and root `index.md`
+- End-to-end proof on one sample repo per system before human sign-off in `CONFIRM.md`
+
+## Build (style + uyp path)
+
+- [x] 23-signal count, classify, prerequisites, recommendations (`tools/signals.py`, `uyp`, `evaluate_prompts.py`)
+- [x] ADR 0018: coach inside chosen system; no directive switch to PROF
+- [x] Public names in `format_audit()` and patterns report
+- [ ] `uyp.json` read path wires chosen system into coaching (#10)
+- [ ] Plain-text / pasted prompt evaluate entry (#7)
+- [ ] Interview skill gate for "This project needs" (#9)
+- [x] Steel-man pages: `docs/systems/*.md`
 
 ## Prove
 
-- [x] Fixture: one prompt, 100% rate, strength about 21%. No headline rung.
-- [x] Fixture: 16/16 on rung 1 and the rungs below. Headline is that rung.
-- [x] Fixture: 8/10 on a rung. Rate 80%, strength under 50%. Not the headline.
-- [x] Fixture: a case on rung 8 with rungs 2–7 empty. No headline above the contiguous block.
-- [ ] Run omp `01a1e27f-a64f-7093-9db3-25e826b5b779` and Cursor `d1c1c8f8-dbdb-4a2a-b602-787250cae80d`. Read both critiques.
-- [x] Copilot with a non-empty `requests` array stays TODO for that id only. It does not fail the other agents.
+- [x] Unit tests: `python3 -m unittest tools.test_pipeline tools.test_signals tools.test_scoring`
+- [x] CLI: public names, zero em-dashes, no PROF switch on Spec-driven fixtures
+- [ ] One sample repo exercised end-to-end per workflow (before `CONFIRM.md` sign-off)
 
 ## Ship
 
-- [ ] Product version and a short changelog. This repo has no release yet, so the first tag is the initial version.
-- [ ] Do not run hub `./release`. `./nlc verify` is still red on vendored compiler examples and is not this product's gate.
-- [ ] Human writes the release sign-off. The agent does not write `Released-by`.
+- [ ] Tag `v0.1.0` after Richard sign-off in `CONFIRM.md`
+- [ ] Changelog section for v0.1.0 matches shipped scope
+- [ ] Do not use hub `./release` as this product's gate
+- [ ] Legacy gate dropped: three specific real-session critiques (`01a1e27f`, `d1c1c8f8`, `2b5fa585`) are not required for v0.1.0
+
+## Still parallel (not blocking v0.1.0 tag)
+
+- Fitness rung automation and evidence pass on arbitrary session logs (see `docs/SCORING-TODO.md`)
+- `./nlc verify` on vendored compiler examples (compiler hub, not uyp gate)

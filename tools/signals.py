@@ -21,8 +21,19 @@ STYLE_AIA = "agent-internal"
 STYLE_COLLAB = "collaborative"
 STYLE_UNDETERMINED = "undetermined"
 STYLES = (STYLE_HFL, STYLE_AIA, STYLE_COLLAB)
+PUBLIC_STYLE_NAMES: dict[str, str] = {
+    STYLE_HFL: "Spec-driven workflow",
+    STYLE_AIA: "Private, episodic workflow",
+    STYLE_COLLAB: "PROF workflow",
+    STYLE_UNDETERMINED: "undetermined",
+}
 EXCERPT_LIMIT = 400
 AGREEMENT_BAR = 0.8
+
+
+def public_style_name(code: str) -> str:
+    """Return the ADR 0016 public name for a style code (member-facing text)."""
+    return PUBLIC_STYLE_NAMES.get(code, code)
 
 SIGNAL_NAMES = {
     1: "Solution-shape supplied",
@@ -818,39 +829,6 @@ def recommend(
     def n(signal_id: int) -> int:
         return int(counts.get(str(signal_id), 0))
 
-    table = all_prereqs or {}
-    collab_ready = bool(table.get(STYLE_COLLAB)) and all(
-        row["met"] for row in table.get(STYLE_COLLAB, [])
-    )
-    hfl_ready = bool(table.get(STYLE_HFL)) and all(row["met"] for row in table.get(STYLE_HFL, []))
-    collab_structural = n(2) + n(5) + n(7)
-
-    if style == STYLE_HFL and n(1) >= 1 and collab_structural == 0:
-        if collab_ready:
-            actions.append(
-                {
-                    "priority": priority,
-                    "kind": "switch",
-                    "action": f"Consider switching from {STYLE_HFL} to {STYLE_COLLAB}.",
-                    "rationale": (
-                        "Solution-shape is present and collaborative structural signals are absent. "
-                        "Domain-heavy work gains leverage from probes and a shared record."
-                    ),
-                    "from_style": STYLE_HFL,
-                    "to_style": STYLE_COLLAB,
-                }
-            )
-        else:
-            actions.append(
-                {
-                    "priority": priority,
-                    "kind": "supply-prereq",
-                    "action": "Do not switch to collaborative until its prerequisites exist.",
-                    "rationale": "Collaborative grouping needs a populated system of record first.",
-                    "to_style": STYLE_COLLAB,
-                }
-            )
-        priority += 1
     if style == STYLE_COLLAB and n(1) >= 1 and n(2) == 0:
         actions.append(
             {
@@ -861,41 +839,6 @@ def recommend(
                 "style": STYLE_COLLAB,
             }
         )
-        priority += 1
-        if hfl_ready:
-            actions.append(
-                {
-                    "priority": priority,
-                    "kind": "switch",
-                    "action": f"If speed and existing tests dominate, switch to {STYLE_HFL}.",
-                    "rationale": "House of Quality ranking flips only under speed-first weights with strong tests.",
-                    "from_style": STYLE_COLLAB,
-                    "to_style": STYLE_HFL,
-                }
-            )
-            priority += 1
-    if style == STYLE_AIA and n(7) == 0:
-        if collab_ready:
-            actions.append(
-                {
-                    "priority": priority,
-                    "kind": "switch",
-                    "action": f"Move lessons into the shared record ({STYLE_COLLAB}) instead of only agent memory.",
-                    "rationale": "Agent-internal accumulation does not compound for the next person.",
-                    "from_style": STYLE_AIA,
-                    "to_style": STYLE_COLLAB,
-                }
-            )
-        else:
-            actions.append(
-                {
-                    "priority": priority,
-                    "kind": "supply-prereq",
-                    "action": "Create the shared record before asking the agent to stop using only its memory.",
-                    "rationale": "Switching to collaborative with no ADRs or knowledge domain drops the ground of truth.",
-                    "to_style": STYLE_COLLAB,
-                }
-            )
     actions.sort(key=lambda item: item["priority"])
     return actions
 
@@ -1001,10 +944,10 @@ def build_gcar(report: dict[str, Any]) -> dict[str, list[str]]:
             "Prerequisite checks inspect prereq_root (this product checkout, ADR 0014), not the session's originating project.",
         ],
         "assumptions": [
-            "Default recommendation weights are domain-heavy, not speed-first (ADR 0015).",
+            "Coaching stays inside the member's chosen system (ADR 0018); no directive to switch styles.",
             "An empty knowledge/facts.json facts list is an unmet collaborative prerequisite.",
             "Uncertain collisions do not increment the count vector.",
-            "A switch is allowed only into a style whose required artifacts are met.",
+            "supply-prereq and improve actions follow ADR 0015 except cross-style switch directives (superseded by ADR 0018).",
         ],
         "residuals": [
             "Concrete replacement prompts are written by the uyp skill, not by this engine.",
@@ -1022,7 +965,7 @@ def format_audit(report: dict[str, Any]) -> str:
     confidence = style.get("confidence")
     lines = [
         f"Session: {report.get('extract')}",
-        f"Style:   {primary} (confidence {confidence})",
+        f"Style:   {public_style_name(primary)} (confidence {confidence})",
     ]
     root = report.get("prereq_root") or ""
     if prereqs.get("met"):
@@ -1036,7 +979,7 @@ def format_audit(report: dict[str, Any]) -> str:
         for row in unhelpful[:6]:
             label = "Uncertain " if row.get("kind") == "uncertain" else ""
             quote = _clip_quote(str(row.get("quote") or ""))
-            extra = f" — {quote}" if quote else ""
+            extra = f" - {quote}" if quote else ""
             lines.append(f"  - {label}{row.get('name')}{extra}")
     else:
         lines.append("  none detected in the extract")

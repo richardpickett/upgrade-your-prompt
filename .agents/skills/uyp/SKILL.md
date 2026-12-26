@@ -8,7 +8,7 @@ disable-model-invocation: false
 
 Evaluate one session extract. Identify human turns that fight the intended style. Suggest replacement prompts. Do not change the session log, standing instructions, or the repo.
 
-Binds: ADR 0001, ADR 0002, ADR 0011, ADR 0012, ADR 0013, ADR 0014, ADR 0015. Rules: `docs/signal-decision-rules.md`.
+Binds: ADR 0001, ADR 0002, ADR 0011, ADR 0012, ADR 0013, ADR 0014, ADR 0015, ADR 0016, ADR 0018. Rules: `docs/signal-decision-rules.md`. Workflow names: `docs/systems/`.
 
 ## Gate (default-closed)
 
@@ -18,7 +18,7 @@ Binds: ADR 0001, ADR 0002, ADR 0011, ADR 0012, ADR 0013, ADR 0014, ADR 0015. Rul
 | Extract only | yes | The only session input opened is that JSONL. No `~/.cursor` store, `store.db`, or live harness path is opened. |
 | Engine ran | yes | `uyp <file>` or `python3 tools/evaluate_prompts.py --root <repo> summarize --extract <file>` exits 0. |
 | Unhelpful named | yes | Present leaking or uncertain moves cite a signal id and a quote that occurs in the extract. Missing signals are listed as Absent, not Unhelpful. |
-| Rewrites | yes | Each rewrite is a full replacement prompt for that turn, in PROF (Probe / Rule / Outcome / Fact) when the style is collaborative. |
+| Rewrites | yes | Each rewrite is a full replacement prompt for that turn. Use PROF moves (Probe / Rule / Outcome / Fact) when the workflow is **PROF workflow**; spec or success-signal moves for the other public names (ADR 0016). |
 | Advice only | yes | No session log, ADR, fact, or standing instruction is edited. |
 
 Fail any blocking row: stop. Do not invent turns.
@@ -39,18 +39,19 @@ Fail any blocking row: stop. Do not invent turns.
    ```
 
    The JSON record is `python3 tools/evaluate_prompts.py --root . run --extract path/to/session.jsonl` (`audit` and `gcar` included). Prerequisite checks use this product checkout (`prereq_root`), not the session's originating project.
-3. Read Style, Prerequisites, Unhelpful, Absent, and First recommendation. Unhelpful is a present leaking or uncertain move. Absent is a recommended signal that did not fire. Do not call a missing signal Unhelpful.
-4. Mark a human turn unhelpful when:
-   - It is an uncertain leaking probe (question plus solution-shape; signals 1 and 2).
-   - Style is collaborative and the turn supplies a solution-shape (signal 1) or asks only for agent-internal memory (signal 8).
-   - Style is human-front-loaded and the turn asks the agent to keep the lesson in its own memory instead of stating the spec (signal 8).
-5. For each unhelpful turn, and for each Absent improve action that names a turn you can quote, write a replacement prompt:
-   - Collaborative: a non-leaking Probe, plus any missing Fact, Rule, or Outcome. Do not include how to implement.
-   - Human-front-loaded: keep the spec; add a fail-able check, an example that matches the rule, or a scope limit.
-   - Agent-internal: keep the goal and success signal; do not paste a solution-shape.
-6. Repeat the first recommendation from the engine (`supply-prereq`, `improve`, or `switch`) with its rationale. Do not switch into a style whose prerequisites are unmet.
+3. Read Style (public name from the engine), Prerequisites, Unhelpful, Absent, and First recommendation. Unhelpful is a present leaking or uncertain move. Absent is a recommended signal that did not fire. Do not call a missing signal Unhelpful.
+4. Coach inside the workflow the member chose in `uyp.json` (ADR 0018). Do not tell them to switch workflows. Other workflows may be mentioned only as neutral information (`docs/systems/`).
+5. Mark a human turn unhelpful when:
+   - It is an uncertain leaking probe (question plus solution-shape).
+   - **PROF workflow** and the turn supplies a solution-shape or asks only for private agent memory.
+   - **Spec-driven workflow** and the turn asks the agent to keep the lesson in its own memory instead of stating the spec.
+6. For each unhelpful turn, and for each Absent improve action that names a turn you can quote, write a replacement prompt:
+   - **PROF workflow**: a non-leaking Probe, plus any missing Fact, Rule, or Outcome. Do not include how to implement.
+   - **Spec-driven workflow**: keep the spec; add a fail-able check, an example that matches the rule, or a scope limit.
+   - **Private, episodic workflow**: keep the goal and success signal; do not paste a solution-shape.
+7. Repeat the first recommendation from the engine (`supply-prereq` or `improve`) with its rationale.
 
-Spirit: rewrites preserve the user's intent while changing the move. When the detected style is collaborative, never introduce a solution-shape. Cite only excerpts that exist in the extract. Advice only; do not edit the session or the repo.
+Spirit: rewrites preserve the user's intent while changing the move. When coaching **PROF workflow**, never introduce a solution-shape. Cite only excerpts that exist in the extract. Advice only; do not edit the session or the repo.
 
 ## Done signals
 
