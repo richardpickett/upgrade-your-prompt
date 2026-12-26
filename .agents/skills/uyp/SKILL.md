@@ -14,7 +14,7 @@ Binds: ADR 0001, ADR 0002, ADR 0011, ADR 0012, ADR 0013, ADR 0014, ADR 0015, ADR
 
 | Criterion | Blocking? | Pass when |
 | --- | --- | --- |
-| Session file | yes | The operator named a JSONL path, or `uyp` found the newest file in `session-logs/` or `fixtures/style-sessions/`. |
+| Session or prompt input | yes | The operator passed JSONL, `--prompt`, stdin (`-`), a `.txt`/`.md` file, or a pasted path. |
 | Extract only | yes | The only session input opened is that JSONL. No `~/.cursor` store, `store.db`, or live harness path is opened. |
 | Engine ran | yes | `uyp <file>` or `python3 tools/evaluate_prompts.py --root <repo> summarize --extract <file>` exits 0. |
 | Unhelpful named | yes | Present leaking or uncertain moves cite a signal id and a quote that occurs in the extract. Missing signals are listed as Absent, not Unhelpful. |
@@ -25,11 +25,14 @@ Fail any blocking row: stop. Do not invent turns.
 
 ## Procedure
 
-1. Resolve the session file. Prefer the path the operator gave. Otherwise run `uyp` with no arguments (newest extract or fixture).
+0. If the member repo has no `uyp.json`, run `.agents/skills/uyp-interview/SKILL.md` (`./bin/uyp init`) first.
+1. Resolve input: session JSONL, `--prompt`, stdin (`uyp -`), or a `.txt`/`.md` prompt file. With no input, `uyp` prints usage (it does not fall back to fixtures).
 2. Run:
 
    ```bash
    uyp path/to/session.jsonl
+   uyp --prompt "your prompt text"
+   uyp - < prompts.txt
    ```
 
    If `uyp` is not on PATH:
