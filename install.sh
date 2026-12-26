@@ -68,18 +68,21 @@ EOF
   BINDIR="$bindir"
 }
 
-copy_skill() {
-  SKILL_SRC="$DEST/.agents/skills/uyp/SKILL.md"
-  [[ -f "$SKILL_SRC" ]] || die "missing skill $SKILL_SRC"
-  local copied=0
-  local dest
-  for dest in "$HOME/.cursor/skills/uyp" "$HOME/.agents/skills/uyp"; do
-    mkdir -p "$dest"
-    cp "$SKILL_SRC" "$dest/SKILL.md"
-    say "Skill copied to $dest/SKILL.md"
-    copied=1
+copy_one_skill() {
+  local skill_name="$1"
+  local src="$DEST/.agents/skills/$skill_name/SKILL.md"
+  [[ -f "$src" ]] || die "missing skill $src"
+  local dest_root
+  for dest_root in "$HOME/.cursor/skills/$skill_name" "$HOME/.agents/skills/$skill_name"; do
+    mkdir -p "$dest_root"
+    cp "$src" "$dest_root/SKILL.md"
+    say "Skill copied to $dest_root/SKILL.md"
   done
-  [[ "$copied" -eq 1 ]] || die "could not copy skill"
+}
+
+copy_skills() {
+  copy_one_skill uyp
+  copy_one_skill uyp-interview
 }
 
 command -v git >/dev/null || die "git is required"
@@ -88,7 +91,7 @@ command -v python3 >/dev/null || die "python3 is required"
 ensure_repo
 [[ -x "$DEST/bin/uyp" ]] || chmod +x "$DEST/bin/uyp"
 install_wrapper
-copy_skill
+copy_skills
 
 say ""
 say "Upgrade Your Prompt is ready."
@@ -102,6 +105,8 @@ say "  uyp init"
 say "  uyp --prompt \"your prompt\""
 say "  uyp path/to/session.jsonl"
 say ""
-say "Agents: load the 'uyp' skill and point it at a session JSONL for rewrite suggestions."
+say "Agents: run 'uyp init' with uyp-interview, then load uyp for rewrite suggestions."
+say "  $HOME/.cursor/skills/uyp-interview/SKILL.md"
 say "  $HOME/.cursor/skills/uyp/SKILL.md"
+say "  $HOME/.agents/skills/uyp-interview/SKILL.md"
 say "  $HOME/.agents/skills/uyp/SKILL.md"
