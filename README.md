@@ -16,17 +16,34 @@ That clones or updates branch `main`, installs `uyp` into `/usr/local/bin` or `~
 
 ## Usage
 
+Pick a workflow once per repo:
+
 ```bash
-uyp path/to/session.jsonl
-uyp
-uyp fixtures/style-sessions/heldout-collab.jsonl
+uyp init
 ```
 
-With no file, `uyp` evaluates the newest JSONL in `session-logs/` or `fixtures/style-sessions/`.
+That writes `uyp.json` at the repo root (`workflow`: `spec-driven`, `private-episodic`, or `prof`, plus `public_name`, `decided_at`, and `rationale`). Non-interactive init:
 
-`uyp` runs `python3 tools/evaluate_prompts.py --root <repo> summarize --extract <file>` and prints:
+```bash
+python3 tools/evaluate_prompts.py --root . init \
+  --contributors solo --spec-up-front yes --persist-lessons repo \
+  --quality strict --workflow spec-driven --yes
+```
 
-- Workflow (public name) and confidence
+Evaluate prompts:
+
+```bash
+uyp path/to/session.jsonl
+uyp --prompt "your prompt text"
+echo "paste a prompt" | uyp -
+uyp prompts.md
+```
+
+With no input, `uyp` prints usage (no silent fixture fallback).
+
+`uyp` runs the 23-signal path and prints:
+
+- Chosen workflow from `uyp.json` when present, otherwise coaching workflow detected from the extract (public name and confidence)
 - Prerequisites for that style, checked on this product checkout (`prereq_root`), not the session’s originating project
 - Unhelpful: present leaking or uncertain moves already in the extract
 - Absent: recommended moves that did not fire (missing signals)
@@ -60,7 +77,7 @@ Not required for `uyp`.
 Product style path:
 
 ```bash
-python3 -m unittest tools.test_pipeline tools.test_signals tools.test_scoring
+python3 -m unittest tools.test_pipeline tools.test_signals tools.test_scoring tools.test_uyp_member
 ```
 
 `./nlc verify` and `./nlc verify-deep` need a vendored compiler hub (`.nlc/hub`, gitignored). They are not the `uyp` gate. Verify PASS ≠ shipped. Human `Released-by:` on `CONFIRM.md` when required.

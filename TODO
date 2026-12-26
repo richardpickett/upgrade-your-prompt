@@ -36,3 +36,6 @@
 ✔ Dual-perspective capture — Split Unhelpful (present) from Absent (missing) in evaluate/uyp; emit prereq_root and gcar. @done(26-12-08 03:45)
 ✔ Dual-perspective capture — Tests: uyp smoke, empty checkout no unready switch, uncertain is unhelpful, held-out absent is not unhelpful. @done(26-12-08 03:45)
 ✔ Dual-perspective capture — README: git/python3, PATH, nlc hub-only, prereqs this checkout, rewrites are the skill. @done(26-12-08 03:45)
+✔ Req4 interview — uyp-interview skill and `./bin/uyp init` / evaluate_prompts init (interactive + flags). @done(26-12-26 03:55)
+✔ Req5 uyp.json — schema, coaching wire-up, no silent fixture fallback. @done(26-12-26 03:55)
+✔ Req7 plain text — `--prompt`, stdin, .txt/.md paths; tests and CLI verify. @done(26-12-26 03:55)

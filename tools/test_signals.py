@@ -268,7 +268,7 @@ class AuditViewTest(unittest.TestCase):
             text=True,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Style:", result.stdout)
+        self.assertIn("Coaching workflow:", result.stdout)
         self.assertIn(PUBLIC_STYLE_NAMES[STYLE_COLLAB], result.stdout)
         self.assertNotIn("collaborative", result.stdout)
         self.assertIn("First recommendation:", result.stdout)

@@ -98,7 +98,8 @@ if [[ "$BINDIR" == "$HOME/bin" ]]; then
 fi
 say ""
 say "Next:"
-say "  uyp"
+say "  uyp init"
+say "  uyp --prompt \"your prompt\""
 say "  uyp path/to/session.jsonl"
 say ""
 say "Agents: load the 'uyp' skill and point it at a session JSONL for rewrite suggestions."

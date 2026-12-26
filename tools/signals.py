@@ -959,14 +959,27 @@ def build_gcar(report: dict[str, Any]) -> dict[str, list[str]]:
 def format_audit(report: dict[str, Any]) -> str:
     """Render the human summary uyp prints. Same distinctions as recommend()."""
     style = report.get("style") or {}
+    coaching = report.get("coaching_style") or {}
     prereqs = report.get("prerequisites") or {}
     audit = report.get("audit") or build_audit(report)
-    primary = style.get("primary") or STYLE_UNDETERMINED
+    detected = style.get("primary") or STYLE_UNDETERMINED
     confidence = style.get("confidence")
-    lines = [
-        f"Session: {report.get('extract')}",
-        f"Style:   {public_style_name(primary)} (confidence {confidence})",
-    ]
+    coach_primary = coaching.get("primary") or detected
+    coach_label = coaching.get("public_name") or public_style_name(coach_primary)
+    source = coaching.get("source") or "detected-from-extract"
+    lines = [f"Session: {report.get('extract')}"]
+    if source == "uyp.json":
+        lines.append(f"Chosen workflow: {coach_label} (from uyp.json)")
+        if coach_primary != detected:
+            lines.append(
+                f"Detected style:  {public_style_name(detected)} (confidence {confidence})"
+            )
+        else:
+            lines.append(f"Detected style:  {public_style_name(detected)} (confidence {confidence}, matches chosen)")
+    else:
+        lines.append(
+            f"Coaching workflow: {coach_label} (detected from extract, confidence {confidence})"
+        )
     root = report.get("prereq_root") or ""
     if prereqs.get("met"):
         lines.append(f"Prerequisites: all met (root {root})")
@@ -1002,13 +1015,33 @@ def format_audit(report: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def evaluate(extract: Path, repo: Path) -> dict[str, Any]:
-    """Run count → classify → prereqs → recommend on one extract."""
+def evaluate(
+    extract: Path,
+    repo: Path,
+    coaching_style: str | None = None,
+    coaching_meta: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Run count → classify → prereqs → recommend on one extract.
+
+    When `coaching_style` is set (from `uyp.json`), recommendations and unhelpful
+  moves use that style. Detection still records the extract's classified style.
+    """
     counted = count_signals(extract)
     style = classify_style(counted["summary"]["counts"])
+    coach_primary = coaching_style or style.get("primary") or STYLE_UNDETERMINED
+    coach_report = dict(style)
+    coach_report["primary"] = coach_primary
+    meta = coaching_meta or {}
+    coaching_block: dict[str, Any] = {
+        "primary": coach_primary,
+        "public_name": public_style_name(coach_primary),
+        "source": meta.get("source") or ("uyp.json" if coaching_style else "detected-from-extract"),
+    }
+    if meta.get("workflow_key"):
+        coaching_block["workflow_key"] = meta["workflow_key"]
     all_prereqs = prerequisite_checks(repo)
-    prereqs = check_prerequisites(style["primary"], repo)
-    recs = recommend(style, prereqs, counted["summary"]["counts"], all_prereqs)
+    prereqs = check_prerequisites(coach_primary, repo)
+    recs = recommend(coach_report, prereqs, counted["summary"]["counts"], all_prereqs)
     report: dict[str, Any] = {
         "engine": ENGINE,
         "extract": str(extract),
@@ -1018,11 +1051,14 @@ def evaluate(extract: Path, repo: Path) -> dict[str, Any]:
         "occurrences": counted["occurrences"],
         "uncertain": counted["uncertain"],
         "style": style,
+        "coaching_style": coaching_block,
         "prerequisites": prereqs,
         "all_prerequisites": all_prereqs,
         "recommendations": recs,
     }
-    report["audit"] = build_audit(report)
+    coach_view = dict(report)
+    coach_view["style"] = coach_report
+    report["audit"] = build_audit(coach_view)
     report["gcar"] = build_gcar(report)
     return report
 

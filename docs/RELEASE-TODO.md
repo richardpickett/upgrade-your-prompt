@@ -18,9 +18,9 @@ Product release **v0.1.0** for Upgrade Your Prompt. This is not hub `./release`.
 - [x] 23-signal count, classify, prerequisites, recommendations (`tools/signals.py`, `uyp`, `evaluate_prompts.py`)
 - [x] ADR 0018: coach inside chosen system; no directive switch to PROF
 - [x] Public names in `format_audit()` and patterns report
-- [ ] `uyp.json` read path wires chosen system into coaching (#10)
-- [ ] Plain-text / pasted prompt evaluate entry (#7)
-- [ ] Interview skill gate for "This project needs" (#9)
+- [x] `uyp.json` read path wires chosen system into coaching (#10)
+- [x] Plain-text / pasted prompt evaluate entry (#7)
+- [x] Interview skill gate for "This project needs" (#9)
 - [x] Steel-man pages: `docs/systems/*.md`
 
 ## Prove
