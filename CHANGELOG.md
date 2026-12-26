@@ -11,7 +11,7 @@
 
 The first release of Upgrade Your Prompt. Tag and human `Released-by` in `CONFIRM.md` still to come.
 
-**Scope (approved 2025-12-25):**
+**Scope (approved 2026-12-25):**
 
 - "This project needs" interview, `uyp.json`, three system pages, coaching inside the chosen workflow for all three systems
 - Pasted / plain-text prompt input path

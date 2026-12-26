@@ -1,8 +1,8 @@
 # ADR 0018: Coach inside the member's chosen system
 
 Status: Accepted
-Date: 2026-12-26
-Decided by: Richard Pickett, 2025-12-25 (v0.1.0 scope approval).
+Date: 2026-12-25
+Decided by: Richard Pickett, 2026-12-25 (v0.1.0 scope approval).
 
 ## Context
 
